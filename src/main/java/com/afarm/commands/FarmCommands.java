@@ -64,6 +64,7 @@ public class FarmCommands {
                 core.getCropManager().reload();
                 core.getGrowthManager().reload();
                 core.getToolManager().reload();
+                core.getEnchantMenu().reload();
                 cfg.msg(sender, "messages.reloaded");
                 return true;
             }
@@ -90,7 +91,7 @@ public class FarmCommands {
                         cfg.msg(sender, "messages.invalid-number");
                         return true;
                     }
-                    if (mult <= 1.0 || minutes <= 0) {
+                    if (!Double.isFinite(mult) || mult <= 1.0 || minutes <= 0) {
                         cfg.msg(sender, "messages.invalid-number");
                         return true;
                     }
@@ -200,7 +201,10 @@ public class FarmCommands {
                 return true;
             }
 
-            target.getInventory().addItem(core.getCropManager().createSeedItem(crop, amount));
+            var overflow = target.getInventory().addItem(core.getCropManager().createSeedItem(crop, amount));
+            for (var drop : overflow.values()) {
+                target.getWorld().dropItemNaturally(target.getLocation(), drop);
+            }
             cfg.msg(target, "messages.crop-received", "amount", String.valueOf(amount), "crop", crop.displayName());
             if (!target.equals(sender)) {
                 cfg.msg(sender, "messages.crop-sent", "amount", String.valueOf(amount), "crop", crop.displayName(), "target", target.getName());

@@ -9,8 +9,11 @@ import com.afarm.manager.CropGrowthManager;
 import com.afarm.manager.CropManager;
 import com.afarm.manager.StatsManager;
 import com.afarm.manager.ToolManager;
+import com.afarm.menu.ToolEnchantMenu;
 import com.afarm.placeholders.AFarmPlaceholders;
+import io.github.airtonweb.aeconomy.api.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AFarm extends JavaPlugin {
@@ -23,6 +26,7 @@ public final class AFarm extends JavaPlugin {
     private BoosterManager boosterManager;
     private StatsManager statsManager;
     private ToolManager toolManager;
+    private ToolEnchantMenu enchantMenu;
     private CommandManager commandManager;
 
     @Override
@@ -39,9 +43,12 @@ public final class AFarm extends JavaPlugin {
         boosterManager = new BoosterManager(this);
         statsManager = new StatsManager(this);
         toolManager = new ToolManager(this, cropManager, growthManager);
+        Economy economy = resolveEconomy();
+        enchantMenu = new ToolEnchantMenu(this, toolManager, economy);
         commandManager = new CommandManager(this);
 
         getServer().getPluginManager().registerEvents(new FarmListener(this, cropManager, growthManager, toolManager), this);
+        getServer().getPluginManager().registerEvents(enchantMenu, this);
         new FarmCommands(this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -61,6 +68,17 @@ public final class AFarm extends JavaPlugin {
         getLogger().info("aFarm desabilitado.");
     }
 
+    private Economy resolveEconomy() {
+        RegisteredServiceProvider<Economy> registration =
+                getServer().getServicesManager().getRegistration(Economy.class);
+        if (registration == null) {
+            getLogger().warning("aEconomy não encontrado! Compra de encantamentos no menu ficará desativada.");
+            return null;
+        }
+        getLogger().info("Integração com aEconomy ativada.");
+        return registration.getProvider();
+    }
+
     public static AFarm getInstance() { return instance; }
     public ConfigManager getConfigManager() { return configManager; }
     public CropManager getCropManager() { return cropManager; }
@@ -68,5 +86,6 @@ public final class AFarm extends JavaPlugin {
     public BoosterManager getBoosterManager() { return boosterManager; }
     public StatsManager getStatsManager() { return statsManager; }
     public ToolManager getToolManager() { return toolManager; }
+    public ToolEnchantMenu getEnchantMenu() { return enchantMenu; }
     public CommandManager getCommandManager() { return commandManager; }
 }

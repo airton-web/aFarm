@@ -109,6 +109,11 @@ public class CropManager {
             byBlock.put(spec.blockType(), data);
             if (spec.stemType() != null) {
                 byBlock.put(spec.stemType(), data);
+                if (spec.stemType() == Material.MELON_STEM) {
+                    byBlock.put(Material.ATTACHED_MELON_STEM, data);
+                } else if (spec.stemType() == Material.PUMPKIN_STEM) {
+                    byBlock.put(Material.ATTACHED_PUMPKIN_STEM, data);
+                }
             }
             bySeedItem.put(spec.seedItem(), data);
         }

@@ -27,6 +27,10 @@ messages:
   enchant-sent: "%prefix%<gradient:#8E54E9:#4776E6>Você enviou</gradient> &f%amount%x <gradient:#8E54E9:#4776E6>%enchant% %level%</gradient> <gradient:#56AB2F:#A8E063>para</gradient> &f%target%."
   enchant-applied: "%prefix%<gradient:#8E54E9:#4776E6>Encantamento</gradient> &f%enchant% %level% <gradient:#56AB2F:#A8E063>aplicado na ferramenta!</gradient>"
   enchant-already-higher: "%prefix%<gradient:#FF416C:#FF4B2B>Sua ferramenta já possui esse encantamento em nível igual ou maior!</gradient>"
+  enchant-bought: "%prefix%<gradient:#8E54E9:#4776E6>%enchant% %level%</gradient> <gradient:#56AB2F:#A8E063>evoluído por</gradient> &f%price% %currency%<gradient:#56AB2F:#A8E063>!</gradient>"
+  enchant-max-level: "%prefix%<gradient:#FF416C:#FF4B2B>Este encantamento já está no nível máximo!</gradient>"
+  not-enough-money: "%prefix%<gradient:#FF416C:#FF4B2B>Saldo insuficiente! Você precisa de</gradient> &f%price% %currency%<gradient:#FF416C:#FF4B2B>.</gradient>"
+  economy-unavailable: "%prefix%<gradient:#FF416C:#FF4B2B>Sistema de economia (aEconomy) não disponível.</gradient>"
 
   level-up-title: "<gradient:#F7971E:#FFD200>LEVEL UP!</gradient>"
   level-up-subtitle: "<gradient:#56AB2F:#A8E063>Ferramenta evoluiu para o nível</gradient> &f%level%"
@@ -50,3 +54,16 @@ messages:
   require-farm-tool: "%prefix%<gradient:#FF416C:#FF4B2B>Você só pode quebrar plantações com a</gradient> <gradient:#F7971E:#FFD200>Ferramenta de Farm</gradient><gradient:#FF416C:#FF4B2B>.</gradient>"
   cannot-break-soil: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode quebrar abaixo da plantação!</gradient>"
   cannot-break-cocoa-log: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode quebrar o tronco se há Cacau plantado!</gradient>"
+
+menu:
+  title: "<gradient:#8E54E9:#4776E6>Encantamentos da Ferramenta</gradient>"
+  balance-title: "<gradient:#F7971E:#FFD200>Seu Saldo</gradient>"
+  balance-line: "&7%currency%: &a%balance%"
+  balance-unavailable: "Indisponível"
+  enchant-title: "<gradient:#8E54E9:#4776E6>%enchant%</gradient>"
+  enchant-description: "&7%description%"
+  enchant-current: "&7Nível atual: &f%current%&7/&f%max%"
+  enchant-max: "<gradient:#FF416C:#FF4B2B>NÍVEL MÁXIMO</gradient>"
+  enchant-next: "&7Próximo nível: &a%next%"
+  enchant-price: "&7Preço: <gradient:#F7971E:#FFD200>%price% %currency%</gradient>"
+  enchant-click: "&eClique para evoluir!"

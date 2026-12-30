@@ -8,6 +8,10 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public class ConfigManager {
 
@@ -45,6 +49,18 @@ public class ConfigManager {
             plugin.saveResource("messages.yml", false);
         }
         messages = YamlConfiguration.loadConfiguration(messagesFile);
+        // Mescla automaticamente chaves novas do JAR em messages.yml já existente no servidor
+        try (InputStream stream = plugin.getResource("messages.yml")) {
+            if (stream != null) {
+                YamlConfiguration defaults = YamlConfiguration.loadConfiguration(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8));
+                messages.setDefaults(defaults);
+                messages.options().copyDefaults(true);
+                messages.save(messagesFile);
+            }
+        } catch (IOException e) {
+            plugin.getLogger().warning("Falha ao mesclar defaults do messages.yml: " + e.getMessage());
+        }
     }
 
     public boolean isSmallCaps() { return smallCaps; }

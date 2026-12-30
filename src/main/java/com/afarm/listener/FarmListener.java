@@ -26,7 +26,9 @@ import org.bukkit.inventory.ItemStack;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FarmListener implements Listener {
 
@@ -76,8 +78,10 @@ public class FarmListener implements Listener {
         }
 
         if (clickedType != crop.soil()) {
-            if (crop.blockType() == Material.SUGAR_CANE && (clickedType == Material.GRASS_BLOCK || clickedType == Material.DIRT)) {
+            if (crop.blockType() == Material.SUGAR_CANE && isVanillaSugarCaneSoil(clickedType)) {
                 cfg.msg(player, "messages.sugar-cane-sand-only");
+                event.setCancelled(true);
+            } else if (crop.blockType() == Material.COCOA && isVanillaCocoaWood(clickedType)) {
                 event.setCancelled(true);
             }
             return;
@@ -182,11 +186,12 @@ public class FarmListener implements Listener {
             }
             block.setType(Material.AIR);
             growthManager.unschedule(block);
-            player.getInventory().addItem(cropManager.createSeedItem(crop, 1));
+            giveOrDrop(player, cropManager.createSeedItem(crop, 1));
             return;
         }
 
-        if (type == Material.MELON_STEM || type == Material.PUMPKIN_STEM) {
+        if (type == Material.MELON_STEM || type == Material.PUMPKIN_STEM
+                || type == Material.ATTACHED_MELON_STEM || type == Material.ATTACHED_PUMPKIN_STEM) {
             return;
         }
 
@@ -210,22 +215,42 @@ public class FarmListener implements Listener {
 
         // Colheita em área (encantamento Área: nível 1 = 3x3, nível 2 = 5x5)
         int radius = toolManager.getEnchantLevel(hand, FarmEnchant.AREA);
-        List<Block> targets = collectHarvestTargets(block, type, radius);
+        List<HarvestTarget> targets = collectHarvestTargets(player, block, crop, radius);
 
-        int doubleFortuneCount = 0;
-        for (Block target : targets) {
-            if (target.getType() == Material.SUGAR_CANE && target.getRelative(BlockFace.UP).getType() == Material.SUGAR_CANE) {
-                doubleFortuneCount++;
-            }
-            toolManager.resetHarvestedBlock(target);
+        Map<CropManager.CropData, Integer> unitsByCrop = new LinkedHashMap<>();
+        int totalBlocksBroken = 0;
+        int totalBaseExp = 0;
+
+        for (HarvestTarget target : targets) {
+            boolean isDoubleCane = target.block().getType() == Material.SUGAR_CANE
+                    && target.block().getRelative(BlockFace.UP).getType() == Material.SUGAR_CANE;
+            int brokenHere = isDoubleCane ? 2 : 1;
+
+            toolManager.resetHarvestedBlock(target.block());
+            unitsByCrop.merge(target.crop(), brokenHere, Integer::sum);
+            totalBlocksBroken += brokenHere;
+            totalBaseExp += target.crop().exp() * brokenHere;
         }
 
-        int baseExp = crop.exp() * targets.size();
-        ToolManager.HarvestResult result = toolManager.progressAndCalculateDrops(hand, baseExp, targets.size(), doubleFortuneCount);
+        // totalBlocksBroken já inclui o 2º bloco da cana dupla, então doubleFortuneCount = 0
+        ToolManager.HarvestResult result = toolManager.progressAndCalculateDrops(
+                hand, totalBaseExp, totalBlocksBroken, 0);
         player.getInventory().setItemInMainHand(result.updatedTool());
-        player.getInventory().addItem(cropManager.createDropItem(crop, result.dropAmount()));
-        plugin.getStatsManager().addBlocks(player.getUniqueId(), player.getName(), targets.size());
 
+        // Distribui os drops proporcionalmente quando a área colhe culturas diferentes juntas
+        int totalUnits = Math.max(1, totalBlocksBroken);
+        int distributed = 0;
+        int remainingCrops = unitsByCrop.size();
+        for (Map.Entry<CropManager.CropData, Integer> entry : unitsByCrop.entrySet()) {
+            remainingCrops--;
+            int amount = remainingCrops == 0
+                    ? Math.max(1, result.dropAmount() - distributed)
+                    : Math.max(1, (int) Math.round(result.dropAmount() * (entry.getValue() / (double) totalUnits)));
+            distributed += amount;
+            giveOrDrop(player, cropManager.createDropItem(entry.getKey(), amount));
+        }
+
+        plugin.getStatsManager().addBlocks(player.getUniqueId(), player.getName(), totalBlocksBroken);
         sendHarvestFeedback(player, result);
     }
 
@@ -233,29 +258,45 @@ public class FarmListener implements Listener {
     public void onApplyEnchantBook(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         ItemStack cursor = event.getCursor();
-        ItemStack target = event.getCurrentItem();
+        ItemStack current = event.getCurrentItem();
 
         ToolManager.BookData book = toolManager.readEnchantBook(cursor);
-        if (book == null || !toolManager.isTool(target)) return;
+        boolean bookOnCursor = book != null && toolManager.isTool(current);
+        boolean toolOnCursor = !bookOnCursor && toolManager.isTool(cursor) && (book = toolManager.readEnchantBook(current)) != null;
+
+        if (!bookOnCursor && !toolOnCursor) return;
+
+        ItemStack toolItem = bookOnCursor ? current : cursor;
+        ItemStack bookItem = bookOnCursor ? cursor : current;
 
         event.setCancelled(true);
 
-        int currentLvl = toolManager.getEnchantLevel(target, book.enchant());
+        int currentLvl = toolManager.getEnchantLevel(toolItem, book.enchant());
         if (currentLvl >= book.level()) {
             cfg.msg(player, "messages.enchant-already-higher");
             return;
         }
 
-        ItemStack upgraded = toolManager.applyEnchant(target, book.enchant(), book.level());
-        event.setCurrentItem(upgraded);
-
-        if (cursor.getAmount() > 1) {
-            cursor.setAmount(cursor.getAmount() - 1);
-            event.getWhoClicked().setItemOnCursor(cursor);
+        ItemStack upgraded = toolManager.applyEnchant(toolItem, book.enchant(), book.level());
+        if (bookOnCursor) {
+            event.setCurrentItem(upgraded);
+            if (bookItem.getAmount() > 1) {
+                bookItem.setAmount(bookItem.getAmount() - 1);
+                event.getWhoClicked().setItemOnCursor(bookItem);
+            } else {
+                event.getWhoClicked().setItemOnCursor(null);
+            }
         } else {
-            event.getWhoClicked().setItemOnCursor(null);
+            event.getWhoClicked().setItemOnCursor(upgraded);
+            if (bookItem.getAmount() > 1) {
+                bookItem.setAmount(bookItem.getAmount() - 1);
+                event.setCurrentItem(bookItem);
+            } else {
+                event.setCurrentItem(null);
+            }
         }
 
+        player.updateInventory();
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
         cfg.msg(player, "messages.enchant-applied",
                 "enchant", book.enchant().getDisplayName(),
@@ -276,12 +317,16 @@ public class FarmListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 
         Player player = event.getPlayer();
-        if (!player.isSneaking()) return;
-
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (!toolManager.isTool(hand)) return;
 
         event.setCancelled(true);
+
+        if (!player.isSneaking()) {
+            plugin.getEnchantMenu().open(player);
+            return;
+        }
+
         ItemStack switched = toolManager.switchToolType(hand);
         player.getInventory().setItemInMainHand(switched);
 
@@ -289,6 +334,23 @@ public class FarmListener implements Listener {
                 ? "messages.tool-switched-axe"
                 : "messages.tool-switched-hoe";
         cfg.msg(player, messageKey);
+    }
+
+    private void giveOrDrop(Player player, ItemStack item) {
+        var overflow = player.getInventory().addItem(item);
+        for (ItemStack drop : overflow.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), drop);
+        }
+    }
+
+    private boolean isVanillaSugarCaneSoil(Material m) {
+        return m == Material.GRASS_BLOCK || m == Material.DIRT || m == Material.COARSE_DIRT
+                || m == Material.PODZOL || m == Material.ROOTED_DIRT || m == Material.MUD
+                || m == Material.MOSS_BLOCK || m == Material.RED_SAND;
+    }
+
+    private boolean isVanillaCocoaWood(Material m) {
+        return m == Material.JUNGLE_WOOD || m == Material.STRIPPED_JUNGLE_LOG || m == Material.STRIPPED_JUNGLE_WOOD;
     }
 
     private boolean isReadyToHarvest(Block block) {
@@ -302,22 +364,32 @@ public class FarmListener implements Listener {
         return !(block.getBlockData() instanceof Ageable ageable) || ageable.getAge() >= ageable.getMaximumAge();
     }
 
-    private List<Block> collectHarvestTargets(Block origin, Material type, int radius) {
-        List<Block> list = new ArrayList<>();
-        list.add(origin);
+    private List<HarvestTarget> collectHarvestTargets(Player player, Block origin, CropManager.CropData originCrop, int radius) {
+        List<HarvestTarget> list = new ArrayList<>();
+        list.add(new HarvestTarget(origin, originCrop));
         if (radius <= 0) return list;
 
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 if (dx == 0 && dz == 0) continue;
                 Block rel = origin.getRelative(dx, 0, dz);
-                if (rel.getType() == type && isReadyToHarvest(rel)) {
-                    list.add(rel);
+                Material relType = rel.getType();
+                if (relType == Material.MELON_STEM || relType == Material.PUMPKIN_STEM
+                        || relType == Material.ATTACHED_MELON_STEM || relType == Material.ATTACHED_PUMPKIN_STEM) {
+                    continue;
+                }
+                CropManager.CropData relCrop = cropManager.getByBlock(relType);
+                if (relCrop != null && relCrop.active()
+                        && player.hasPermission(relCrop.permission())
+                        && isReadyToHarvest(rel)) {
+                    list.add(new HarvestTarget(rel, relCrop));
                 }
             }
         }
         return list;
     }
+
+    private record HarvestTarget(Block block, CropManager.CropData crop) {}
 
     private void sendHarvestFeedback(Player player, ToolManager.HarvestResult result) {
         String bonusTag = result.doubled() ? " &8| <gradient:#F7971E:#FFD200>2x DROP!</gradient>" : "";

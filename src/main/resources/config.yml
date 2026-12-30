@@ -24,6 +24,23 @@ options:
     min-seconds: 30
     max-seconds: 60
 
+# Preços progressivos dos encantamentos no menu da ferramenta (usando aEconomy)
+# Fórmula: base-price * (price-multiplier ^ (nivel - 1))
+enchants:
+  currency: "coins"
+  area:
+    base-price: 5000.0
+    price-multiplier: 1.5
+  velocidade:
+    base-price: 2500.0
+    price-multiplier: 1.5
+  xp:
+    base-price: 1500.0
+    price-multiplier: 1.4
+  dobro:
+    base-price: 3000.0
+    price-multiplier: 1.5
+
 levels:
   1:
     exp: 10

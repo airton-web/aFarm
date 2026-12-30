@@ -146,7 +146,7 @@ public class ToolManager {
                 cfg.toComponent(""),
                 cfg.toComponent("&eArraste sobre a Ferramenta de Farm para aplicar.")
         ));
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(bookEnchantKey, PersistentDataType.STRING, enchant.getKey());
@@ -223,13 +223,16 @@ public class ToolManager {
             String bar = "&a" + "█".repeat(filled) + "&7" + "█".repeat(10 - filled);
             lore.add(cfg.toComponent(bar + " &7(" + exp + "/" + needExp + ")"));
         }
+        lore.add(cfg.toComponent(""));
+        lore.add(cfg.toComponent("&7Botão direito: &eEncantamentos &8| &7Shift+Dir: &eTrocar"));
 
         meta.lore(lore);
 
         if (toolType == Material.DIAMOND_AXE) {
             meta.addEnchant(Enchantment.EFFICIENCY, 5, true);
         }
-        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        meta.setUnbreakable(true);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(toolIdKey, PersistentDataType.STRING, TOOL_TAG);

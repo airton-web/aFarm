@@ -118,6 +118,12 @@ public class CropGrowthManager {
         if (nextAge >= ageable.getMaximumAge()) {
             ageable.setAge(ageable.getMaximumAge());
             block.setBlockData(ageable);
+            // Caules de melancia/abóbora maduros geram um fruto adjacente se houver espaço livre
+            if (expectedType == Material.MELON_STEM) {
+                trySpawnFruitAround(block, Material.MELON);
+            } else if (expectedType == Material.PUMPKIN_STEM) {
+                trySpawnFruitAround(block, Material.PUMPKIN);
+            }
             return true;
         }
         ageable.setAge(nextAge);
@@ -125,8 +131,13 @@ public class CropGrowthManager {
         return false;
     }
 
-    private boolean growSugarCane(Block base) {
-        if (base.getType() != Material.SUGAR_CANE) return true;
+    private boolean growSugarCane(Block block) {
+        if (block.getType() != Material.SUGAR_CANE) return true;
+        // Desce até a base real da cana para nunca ultrapassar 3 blocos de altura
+        Block base = block;
+        while (base.getRelative(BlockFace.DOWN).getType() == Material.SUGAR_CANE) {
+            base = base.getRelative(BlockFace.DOWN);
+        }
         Block up1 = base.getRelative(BlockFace.UP);
         if (up1.getType() == Material.AIR) {
             up1.setType(Material.SUGAR_CANE);
@@ -141,8 +152,20 @@ public class CropGrowthManager {
         return true;
     }
 
+    private void trySpawnFruitAround(Block stem, Material fruitType) {
+        for (BlockFace face : CARDINALS) {
+            Block target = stem.getRelative(face);
+            if (target.getType() == Material.AIR && target.getRelative(BlockFace.DOWN).getType().isSolid()) {
+                target.setType(fruitType);
+                return;
+            }
+        }
+    }
+
     private boolean regrowFruit(Block fruitBlock, Material fruitType) {
-        if (fruitBlock.getType() != Material.AIR) return true;
+        if (fruitBlock.getType() != Material.AIR || !fruitBlock.getRelative(BlockFace.DOWN).getType().isSolid()) {
+            return true;
+        }
         Material stemType = fruitType == Material.MELON ? Material.MELON_STEM : Material.PUMPKIN_STEM;
         Material attachedType = fruitType == Material.MELON ? Material.ATTACHED_MELON_STEM : Material.ATTACHED_PUMPKIN_STEM;
         for (BlockFace face : CARDINALS) {
