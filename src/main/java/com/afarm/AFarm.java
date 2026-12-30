@@ -11,6 +11,7 @@ import com.afarm.manager.CropManager;
 import com.afarm.manager.StatsManager;
 import com.afarm.manager.ToolManager;
 import com.afarm.menu.ToolEnchantMenu;
+import com.afarm.menu.ToolSkinMenu;
 import com.afarm.placeholders.AFarmPlaceholders;
 import io.github.airtonweb.aeconomy.api.Economy;
 import org.bukkit.Bukkit;
@@ -28,6 +29,7 @@ public final class AFarm extends JavaPlugin {
     private StatsManager statsManager;
     private ToolManager toolManager;
     private ToolEnchantMenu enchantMenu;
+    private ToolSkinMenu skinMenu;
     private CommandManager commandManager;
 
     @Override
@@ -46,10 +48,12 @@ public final class AFarm extends JavaPlugin {
         toolManager = new ToolManager(this, cropManager, growthManager);
         Economy economy = resolveEconomy();
         enchantMenu = new ToolEnchantMenu(this, toolManager, economy);
+        skinMenu = new ToolSkinMenu(this, toolManager);
         commandManager = new CommandManager(this);
 
         getServer().getPluginManager().registerEvents(new FarmListener(this, cropManager, growthManager, toolManager), this);
         getServer().getPluginManager().registerEvents(enchantMenu, this);
+        getServer().getPluginManager().registerEvents(skinMenu, this);
         new FarmCommands(this);
 
         if (Bukkit.getPluginManager().isPluginEnabled("aEconomy")) {
@@ -93,5 +97,6 @@ public final class AFarm extends JavaPlugin {
     public StatsManager getStatsManager() { return statsManager; }
     public ToolManager getToolManager() { return toolManager; }
     public ToolEnchantMenu getEnchantMenu() { return enchantMenu; }
+    public ToolSkinMenu getSkinMenu() { return skinMenu; }
     public CommandManager getCommandManager() { return commandManager; }
 }

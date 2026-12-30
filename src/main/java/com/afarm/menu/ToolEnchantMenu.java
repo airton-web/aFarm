@@ -26,6 +26,7 @@ import java.util.*;
 public class ToolEnchantMenu implements Listener {
 
     private static final int SLOT_BALANCE = 4;
+    private static final int SLOT_SKINS = 22;
     private static final Map<Integer, FarmEnchant> SLOT_MAP = Map.of(
             10, FarmEnchant.AREA,
             12, FarmEnchant.VELOCIDADE,
@@ -102,6 +103,12 @@ public class ToolEnchantMenu implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (event.getRawSlot() < 0 || event.getRawSlot() >= event.getInventory().getSize()) return;
 
+        if (event.getRawSlot() == SLOT_SKINS) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.1f);
+            plugin.getSkinMenu().open(player);
+            return;
+        }
+
         FarmEnchant enchant = SLOT_MAP.get(event.getRawSlot());
         if (enchant == null) return;
 
@@ -166,6 +173,25 @@ public class ToolEnchantMenu implements Listener {
         for (Map.Entry<Integer, FarmEnchant> entry : SLOT_MAP.entrySet()) {
             inv.setItem(entry.getKey(), createEnchantIcon(entry.getValue(), tool));
         }
+
+        var currentSkin = toolManager.getSkin(tool);
+        ItemStack skinsBtn = new ItemStack(currentSkin.hoe());
+        ItemMeta skinsMeta = skinsBtn.getItemMeta();
+        skinsMeta.displayName(cfg.getComponent("menu.skins-button-name"));
+        skinsMeta.lore(List.of(
+                Component.empty(),
+                cfg.getComponent("menu.skins-button-current",
+                        "skin", currentSkin.colored(currentSkin.displayName()),
+                        "bonus", currentSkin.formatBonus()),
+                cfg.getComponent("menu.skins-button-unlocked",
+                        "unlocked", String.valueOf(toolManager.getUnlockedSkins(tool).size()),
+                        "total", String.valueOf(toolManager.getAllSkins().size())),
+                Component.empty(),
+                cfg.getComponent("menu.skins-button-click")
+        ));
+        skinsMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        skinsBtn.setItemMeta(skinsMeta);
+        inv.setItem(SLOT_SKINS, skinsBtn);
     }
 
     private ItemStack createEnchantIcon(FarmEnchant enchant, ItemStack tool) {

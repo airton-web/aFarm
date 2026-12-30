@@ -305,6 +305,53 @@ public class FarmListener implements Listener {
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void onApplySkinItem(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        ItemStack cursor = event.getCursor();
+        ItemStack current = event.getCurrentItem();
+
+        var skin = toolManager.readSkinItem(cursor);
+        boolean skinOnCursor = skin != null && toolManager.isTool(current);
+        boolean toolOnCursor = !skinOnCursor && toolManager.isTool(cursor) && (skin = toolManager.readSkinItem(current)) != null;
+
+        if (!skinOnCursor && !toolOnCursor) return;
+
+        ItemStack toolItem = skinOnCursor ? current : cursor;
+        ItemStack skinItem = skinOnCursor ? cursor : current;
+
+        event.setCancelled(true);
+
+        if (toolManager.hasUnlockedSkin(toolItem, skin.key())) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+            cfg.msg(player, "messages.skin-already-unlocked");
+            return;
+        }
+
+        ItemStack updated = toolManager.applySkin(toolItem, skin);
+        if (skinOnCursor) {
+            event.setCurrentItem(updated);
+            if (skinItem.getAmount() > 1) {
+                skinItem.setAmount(skinItem.getAmount() - 1);
+                event.getWhoClicked().setItemOnCursor(skinItem);
+            } else {
+                event.getWhoClicked().setItemOnCursor(null);
+            }
+        } else {
+            event.getWhoClicked().setItemOnCursor(updated);
+            if (skinItem.getAmount() > 1) {
+                skinItem.setAmount(skinItem.getAmount() - 1);
+                event.setCurrentItem(skinItem);
+            } else {
+                event.setCurrentItem(null);
+            }
+        }
+
+        player.updateInventory();
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
+        cfg.msg(player, "messages.skin-unlocked", "skin", skin.displayName(), "bonus", skin.formatBonus());
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onTrample(PlayerInteractEvent event) {
         if (event.getAction() == Action.PHYSICAL && event.getClickedBlock() != null
                 && event.getClickedBlock().getType() == Material.FARMLAND) {
@@ -365,7 +412,7 @@ public class FarmListener implements Listener {
         ItemStack switched = toolManager.switchToolType(hand);
         player.getInventory().setItemInMainHand(switched);
 
-        String messageKey = switched.getType() == Material.DIAMOND_AXE
+        String messageKey = toolManager.isAxeMode(switched)
                 ? "messages.tool-switched-axe"
                 : "messages.tool-switched-hoe";
         cfg.msg(player, messageKey);

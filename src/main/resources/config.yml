@@ -41,6 +41,60 @@ enchants:
     base-price: 3000.0
     price-multiplier: 1.5
 
+# Skins da Ferramenta de Farm (aplicadas somente por /afarm skin <jogador> <skin>)
+# Você pode adicionar quantas skins customizadas quiser abaixo (suporta custom-model-data para texture packs).
+skins:
+  default: "madeira"
+  list:
+    madeira:
+      name: "Madeira"
+      color-start: "#B8860B"
+      color-end: "#DEB887"
+      hoe: WOODEN_HOE
+      axe: WOODEN_AXE
+      bonus: 1.0
+      custom-model-data: 0
+    pedra:
+      name: "Pedra"
+      color-start: "#8E9EAB"
+      color-end: "#EEF2F3"
+      hoe: STONE_HOE
+      axe: STONE_AXE
+      bonus: 1.5
+      custom-model-data: 0
+    ferro:
+      name: "Ferro"
+      color-start: "#D7D2CC"
+      color-end: "#FFFFFF"
+      hoe: IRON_HOE
+      axe: IRON_AXE
+      bonus: 2.0
+      custom-model-data: 0
+    ouro:
+      name: "Ouro"
+      color-start: "#F7971E"
+      color-end: "#FFD200"
+      hoe: GOLDEN_HOE
+      axe: GOLDEN_AXE
+      bonus: 2.5
+      custom-model-data: 0
+    diamante:
+      name: "Diamante"
+      color-start: "#00C9FF"
+      color-end: "#92FE9D"
+      hoe: DIAMOND_HOE
+      axe: DIAMOND_AXE
+      bonus: 3.0
+      custom-model-data: 0
+    netherite:
+      name: "Netherite"
+      color-start: "#8E54E9"
+      color-end: "#4A00E0"
+      hoe: NETHERITE_HOE
+      axe: NETHERITE_AXE
+      bonus: 3.5
+      custom-model-data: 0
+
 levels:
   1:
     exp: 10

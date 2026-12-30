@@ -4,7 +4,10 @@ commands:
 
 messages:
   reloaded: "%prefix%<gradient:#56AB2F:#A8E063>Configuração recarregada com sucesso!</gradient>"
-  usage-afarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm reload | /afarm booster <drops|xp|tudo|stop>"
+  usage-afarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm reload | booster | skin"
+  usage-skin: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm skin <jogador> <skin> | /afarm skin give <jogador> <skin> [qtd]"
+  usage-skin-give: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm skin give <jogador> <skin> [quantia]"
+  skin-list: "%prefix%<gradient:#56AB2F:#A8E063>Skins disponíveis:</gradient> &f%skins%"
   usage-booster: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster <drops|xp|tudo|give|stop> ..."
   usage-booster-give: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster give <jogador> <drops|xp|tudo> <multiplicador> <minutos> [quantia]"
   usage-tool: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/enxada [jogador]"
@@ -21,6 +24,15 @@ messages:
   tool-sent: "%prefix%<gradient:#56AB2F:#A8E063>Você enviou uma ferramenta de Farm para</gradient> &f%target%<gradient:#56AB2F:#A8E063>.</gradient>"
   tool-switched-axe: "%prefix%<gradient:#56AB2F:#A8E063>Ferramenta alterada para</gradient> &fMachado<gradient:#56AB2F:#A8E063>!</gradient>"
   tool-switched-hoe: "%prefix%<gradient:#56AB2F:#A8E063>Ferramenta alterada para</gradient> &fEnxada<gradient:#56AB2F:#A8E063>!</gradient>"
+  skin-applied: "%prefix%<gradient:#56AB2F:#A8E063>Skin</gradient> &f%skin% <gradient:#56AB2F:#A8E063>aplicada na ferramenta de</gradient> &f%target%<gradient:#56AB2F:#A8E063>!</gradient>"
+  skin-received: "%prefix%<gradient:#56AB2F:#A8E063>Sua ferramenta recebeu a skin</gradient> &f%skin%<gradient:#56AB2F:#A8E063>!</gradient>"
+  skin-no-tool: "%prefix%<gradient:#FF416C:#FF4B2B>O jogador</gradient> &f%target% <gradient:#FF416C:#FF4B2B>não possui uma Ferramenta de Farm no inventário.</gradient>"
+  skin-item-received: "%prefix%<gradient:#56AB2F:#A8E063>Você recebeu</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Skin %skin%</gradient>!"
+  skin-item-sent: "%prefix%<gradient:#56AB2F:#A8E063>Você enviou</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Skin %skin%</gradient> <gradient:#56AB2F:#A8E063>para</gradient> &f%target%."
+  skin-unlocked: "%prefix%<gradient:#56AB2F:#A8E063>Skin</gradient> &f%skin% &8(&e%bonus%x&8) <gradient:#56AB2F:#A8E063>desbloqueada e equipada!</gradient>"
+  skin-already-unlocked: "%prefix%<gradient:#FF416C:#FF4B2B>Sua ferramenta já possui essa skin desbloqueada!</gradient>"
+  skin-locked: "%prefix%<gradient:#FF416C:#FF4B2B>Você ainda não desbloqueou esta skin!</gradient>"
+  skin-equipped: "%prefix%<gradient:#56AB2F:#A8E063>Skin</gradient> &f%skin% <gradient:#56AB2F:#A8E063>equipada na ferramenta!</gradient>"
 
   crop-received: "%prefix%<gradient:#56AB2F:#A8E063>Você recebeu</gradient> &f%amount%x <gradient:#F7971E:#FFD200>%crop%</gradient><gradient:#56AB2F:#A8E063>.</gradient>"
   crop-sent: "%prefix%<gradient:#56AB2F:#A8E063>Você enviou</gradient> &f%amount%x <gradient:#F7971E:#FFD200>%crop%</gradient> <gradient:#56AB2F:#A8E063>para</gradient> &f%target%<gradient:#56AB2F:#A8E063>.</gradient>"
@@ -73,6 +85,25 @@ menu:
   enchant-next: "&7Próximo nível: &a%next%"
   enchant-price: "&7Preço: <gradient:#F7971E:#FFD200>%price% %currency%</gradient>"
   enchant-click: "&eClique para evoluir!"
+  skins-button-name: "<gradient:#00C9FF:#92FE9D>Skins da Ferramenta</gradient>"
+  skins-button-current: "&7Skin atual: %skin% &8(&e%bonus%x&8)"
+  skins-button-unlocked: "&7Desbloqueadas: &f%unlocked%&7/&f%total%"
+  skins-button-click: "&eClique para escolher sua skin!"
+
+skin-item:
+  name: "<gradient:#F7971E:#FFD200>Skin:</gradient> %skin% &8(&e%bonus%x&8)"
+  lore-bonus: "&7Bônus de Drops e XP: <gradient:#56AB2F:#A8E063>%bonus%x</gradient>"
+  lore-use: "&eArraste sobre a Ferramenta de Farm para desbloquear!"
+
+skin-menu:
+  title: "<gradient:#00C9FF:#92FE9D>Skins da Ferramenta</gradient>"
+  skin-name: "%skin%"
+  skin-bonus: "&7Bônus: <gradient:#56AB2F:#A8E063>%bonus%x</gradient> &7Drops e XP"
+  status-equipped: "&a✔ Equipada"
+  status-unlocked: "&eClique para equipar!"
+  status-locked: "&c✖ Bloqueada"
+  back-name: "<gradient:#FF416C:#FF4B2B>Voltar</gradient>"
+  back-lore: "&7Voltar ao menu de encantamentos."
 
 booster-item:
   name: "<gradient:#F7971E:#FFD200>Booster de Farm</gradient> &e(%multiplier%x %type%)"

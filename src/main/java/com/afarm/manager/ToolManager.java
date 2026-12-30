@@ -2,6 +2,7 @@ package com.afarm.manager;
 
 import com.afarm.AFarm;
 import com.afarm.enums.FarmEnchant;
+import com.afarm.enums.ToolSkin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -35,6 +36,10 @@ public class ToolManager {
     private final CropGrowthManager growthManager;
 
     private final NamespacedKey toolIdKey;
+    private final NamespacedKey skinKey;
+    private final NamespacedKey unlockedSkinsKey;
+    private final NamespacedKey skinItemKey;
+    private final NamespacedKey axeKey;
     private final NamespacedKey expKey;
     private final NamespacedKey levelKey;
     private final NamespacedKey blocksKey;
@@ -44,6 +49,8 @@ public class ToolManager {
     private final Map<FarmEnchant, NamespacedKey> enchantKeys = new EnumMap<>(FarmEnchant.class);
 
     private final NavigableMap<Integer, LevelData> levels = new TreeMap<>();
+    private final Map<String, ToolSkin> skins = new LinkedHashMap<>();
+    private ToolSkin defaultSkin;
     private int maxLevel = 1;
     private BukkitTask effectTask;
 
@@ -52,6 +59,10 @@ public class ToolManager {
         this.cropManager = cropManager;
         this.growthManager = growthManager;
         this.toolIdKey = new NamespacedKey(plugin, "tool_id");
+        this.skinKey = new NamespacedKey(plugin, "tool_skin");
+        this.unlockedSkinsKey = new NamespacedKey(plugin, "unlocked_skins");
+        this.skinItemKey = new NamespacedKey(plugin, "skin_item");
+        this.axeKey = new NamespacedKey(plugin, "tool_axe");
         this.expKey = new NamespacedKey(plugin, "exp");
         this.levelKey = new NamespacedKey(plugin, "level");
         this.blocksKey = new NamespacedKey(plugin, "blocos_quebrados");
@@ -84,6 +95,112 @@ public class ToolManager {
             levels.put(1, new LevelData(10, 1));
         }
         maxLevel = levels.lastKey();
+        reloadSkins();
+    }
+
+    private void reloadSkins() {
+        skins.clear();
+        ConfigurationSection list = plugin.getConfig().getConfigurationSection("skins.list");
+        if (list != null) {
+            for (String rawKey : list.getKeys(false)) {
+                ConfigurationSection cs = list.getConfigurationSection(rawKey);
+                if (cs == null) continue;
+                String key = rawKey.toLowerCase(Locale.ROOT);
+                String name = cs.getString("name", rawKey);
+                String colorStart = cs.getString("color-start", "#B8860B");
+                String colorEnd = cs.getString("color-end", "#DEB887");
+                Material hoe = Material.matchMaterial(cs.getString("hoe", "WOODEN_HOE"));
+                Material axe = Material.matchMaterial(cs.getString("axe", "WOODEN_AXE"));
+                double bonus = Math.max(1.0, cs.getDouble("bonus", 1.0));
+                if (!Double.isFinite(bonus)) bonus = 1.0;
+                int cmd = Math.max(0, cs.getInt("custom-model-data", 0));
+
+                if (hoe == null || !hoe.isItem() || axe == null || !axe.isItem()) {
+                    plugin.getLogger().warning("Material inválido na skin '" + rawKey + "'. Ignorando.");
+                    continue;
+                }
+                skins.put(key, new ToolSkin(key, name, colorStart, colorEnd, hoe, axe, bonus, cmd));
+            }
+        }
+
+        if (skins.isEmpty()) {
+            skins.put("madeira", new ToolSkin("madeira", "Madeira", "#B8860B", "#DEB887", Material.WOODEN_HOE, Material.WOODEN_AXE, 1.0, 0));
+            skins.put("pedra", new ToolSkin("pedra", "Pedra", "#8E9EAB", "#EEF2F3", Material.STONE_HOE, Material.STONE_AXE, 1.5, 0));
+            skins.put("ferro", new ToolSkin("ferro", "Ferro", "#D7D2CC", "#FFFFFF", Material.IRON_HOE, Material.IRON_AXE, 2.0, 0));
+            skins.put("ouro", new ToolSkin("ouro", "Ouro", "#F7971E", "#FFD200", Material.GOLDEN_HOE, Material.GOLDEN_AXE, 2.5, 0));
+            skins.put("diamante", new ToolSkin("diamante", "Diamante", "#00C9FF", "#92FE9D", Material.DIAMOND_HOE, Material.DIAMOND_AXE, 3.0, 0));
+            skins.put("netherite", new ToolSkin("netherite", "Netherite", "#8E54E9", "#4A00E0", Material.NETHERITE_HOE, Material.NETHERITE_AXE, 3.5, 0));
+        }
+
+        String defKey = plugin.getConfig().getString("skins.default", "madeira").toLowerCase(Locale.ROOT);
+        defaultSkin = skins.getOrDefault(defKey, skins.values().iterator().next());
+    }
+
+    public ToolSkin getSkinByKey(String key) {
+        return key == null ? null : skins.get(key.toLowerCase(Locale.ROOT));
+    }
+
+    public Collection<String> getSkinKeys() {
+        return Collections.unmodifiableSet(skins.keySet());
+    }
+
+    public Collection<ToolSkin> getAllSkins() {
+        return Collections.unmodifiableCollection(skins.values());
+    }
+
+    public ToolSkin getDefaultSkin() {
+        return defaultSkin;
+    }
+
+    public Set<String> getUnlockedSkins(ItemStack tool) {
+        Set<String> unlocked = new LinkedHashSet<>();
+        unlocked.add(defaultSkin.key());
+        if (!isTool(tool)) return unlocked;
+        PersistentDataContainer pdc = tool.getItemMeta().getPersistentDataContainer();
+        String current = pdc.get(skinKey, PersistentDataType.STRING);
+        if (current != null && !current.isEmpty()) unlocked.add(current.toLowerCase(Locale.ROOT));
+        String raw = pdc.get(unlockedSkinsKey, PersistentDataType.STRING);
+        if (raw != null && !raw.isEmpty()) {
+            for (String part : raw.split(",")) {
+                String trimmed = part.trim().toLowerCase(Locale.ROOT);
+                if (!trimmed.isEmpty()) unlocked.add(trimmed);
+            }
+        }
+        return unlocked;
+    }
+
+    public boolean hasUnlockedSkin(ItemStack tool, String key) {
+        return key != null && getUnlockedSkins(tool).contains(key.toLowerCase(Locale.ROOT));
+    }
+
+    public ItemStack createSkinItem(ToolSkin skin, int amount) {
+        ItemStack item = new ItemStack(skin.hoe(), amount);
+        ItemMeta meta = item.getItemMeta();
+        ConfigManager cfg = plugin.getConfigManager();
+
+        meta.displayName(cfg.getComponent("skin-item.name",
+                "skin", skin.colored(skin.displayName()),
+                "bonus", skin.formatBonus()));
+        meta.lore(List.of(
+                Component.empty(),
+                cfg.getComponent("skin-item.lore-bonus", "bonus", skin.formatBonus()),
+                Component.empty(),
+                cfg.getComponent("skin-item.lore-use")
+        ));
+        meta.addEnchant(Enchantment.SHARPNESS, 1, true);
+        if (skin.customModelData() > 0) {
+            meta.setCustomModelData(skin.customModelData());
+        }
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES);
+        meta.getPersistentDataContainer().set(skinItemKey, PersistentDataType.STRING, skin.key());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public ToolSkin readSkinItem(ItemStack item) {
+        if (item == null || item.getType().isAir() || !item.hasItemMeta()) return null;
+        String key = item.getItemMeta().getPersistentDataContainer().get(skinItemKey, PersistentDataType.STRING);
+        return getSkinByKey(key);
     }
 
     public void stop() {
@@ -109,9 +226,22 @@ public class ToolManager {
 
     public boolean isTool(ItemStack item) {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return false;
-        if (item.getType() != Material.DIAMOND_HOE && item.getType() != Material.DIAMOND_AXE) return false;
         String id = item.getItemMeta().getPersistentDataContainer().get(toolIdKey, PersistentDataType.STRING);
         return TOOL_TAG.equals(id);
+    }
+
+    public boolean isAxeMode(ItemStack tool) {
+        if (!isTool(tool)) return false;
+        Boolean flag = tool.getItemMeta().getPersistentDataContainer().get(axeKey, PersistentDataType.BOOLEAN);
+        if (flag != null) return flag;
+        return tool.getType().name().endsWith("_AXE");
+    }
+
+    public ToolSkin getSkin(ItemStack tool) {
+        if (!isTool(tool)) return defaultSkin;
+        String raw = tool.getItemMeta().getPersistentDataContainer().get(skinKey, PersistentDataType.STRING);
+        ToolSkin skin = getSkinByKey(raw);
+        return skin != null ? skin : defaultSkin;
     }
 
     public int getEnchantLevel(ItemStack tool, FarmEnchant enchant) {
@@ -173,16 +303,28 @@ public class ToolManager {
         boolean isMax = pdc.getOrDefault(maxKey, PersistentDataType.BOOLEAN, toolLevel >= maxLevel);
         Map<FarmEnchant, Integer> enchants = getEnchants(tool);
         enchants.put(enchant, Math.min(enchant.getMaxLevel(), level));
-        return createTool(tool.getType(), exp, toolLevel, blocks, isMax, enchants);
+        return createTool(getSkin(tool), isAxeMode(tool), exp, toolLevel, blocks, isMax, enchants, getUnlockedSkins(tool));
+    }
+
+    public ItemStack applySkin(ItemStack tool, ToolSkin skin) {
+        PersistentDataContainer pdc = tool.getItemMeta().getPersistentDataContainer();
+        int exp = pdc.getOrDefault(expKey, PersistentDataType.INTEGER, 0);
+        int toolLevel = pdc.getOrDefault(levelKey, PersistentDataType.INTEGER, levels.firstKey());
+        int blocks = pdc.getOrDefault(blocksKey, PersistentDataType.INTEGER, 0);
+        boolean isMax = pdc.getOrDefault(maxKey, PersistentDataType.BOOLEAN, toolLevel >= maxLevel);
+        Set<String> unlocked = getUnlockedSkins(tool);
+        unlocked.add(skin.key());
+        return createTool(skin, isAxeMode(tool), exp, toolLevel, blocks, isMax, getEnchants(tool), unlocked);
     }
 
     public ItemStack createNewTool() {
-        return createTool(Material.DIAMOND_HOE, 0, levels.firstKey(), 0, levels.firstKey() >= maxLevel, Collections.emptyMap());
+        return createTool(defaultSkin, false, 0, levels.firstKey(), 0, levels.firstKey() >= maxLevel, Collections.emptyMap(), Set.of(defaultSkin.key()));
     }
 
-    public ItemStack createTool(Material type, int exp, int level, int blocksBroken, boolean isMax, Map<FarmEnchant, Integer> enchants) {
-        Material toolType = type == Material.DIAMOND_AXE ? Material.DIAMOND_AXE : Material.DIAMOND_HOE;
-        String toolName = toolType == Material.DIAMOND_HOE ? "Enxada" : "Machado";
+    public ItemStack createTool(ToolSkin skin, boolean asAxe, int exp, int level, int blocksBroken, boolean isMax, Map<FarmEnchant, Integer> enchants, Set<String> unlockedSkins) {
+        ToolSkin resolvedSkin = skin != null ? skin : defaultSkin;
+        Material toolType = resolvedSkin.getMaterial(asAxe);
+        String toolName = asAxe ? "Machado" : "Enxada";
 
         LevelData levelData = getLevelData(level);
         int needExp = levelData.exp();
@@ -193,7 +335,7 @@ public class ToolManager {
         ConfigManager cfg = plugin.getConfigManager();
 
         meta.displayName(cfg.toComponent(
-                "<gradient:#F7971E:#FFD200>" + toolName + " de Farm</gradient> &7[" + blocksBroken + "]"
+                resolvedSkin.colored(toolName + " de Farm") + " &7[" + blocksBroken + "]"
         ));
 
         List<Component> lore = new ArrayList<>();
@@ -203,6 +345,7 @@ public class ToolManager {
         lore.add(cfg.toComponent(""));
         lore.add(cfg.toComponent("<gradient:#56AB2F:#A8E063>◆ Nível:</gradient> &f" + level));
         lore.add(cfg.toComponent("<gradient:#F7971E:#FFD200>◆ Fortuna:</gradient> &f" + fortune));
+        lore.add(cfg.toComponent("&7◆ Skin: " + resolvedSkin.colored(resolvedSkin.displayName()) + " &8(&e" + resolvedSkin.formatBonus() + "x&8)"));
 
         if (!enchants.isEmpty()) {
             lore.add(cfg.toComponent(""));
@@ -224,18 +367,30 @@ public class ToolManager {
             lore.add(cfg.toComponent(bar + " &7(" + exp + "/" + needExp + ")"));
         }
         lore.add(cfg.toComponent(""));
-        lore.add(cfg.toComponent("&7Botão direito: &eEncantamentos &8| &7Shift+Dir: &eTrocar"));
+        lore.add(cfg.toComponent("&7Botão direito: &eMenu &8| &7Shift+Dir: &eTrocar"));
 
         meta.lore(lore);
 
-        if (toolType == Material.DIAMOND_AXE) {
-            meta.addEnchant(Enchantment.EFFICIENCY, 5, true);
+        if (asAxe) {
+            // Eficiência 10 garante insta-break em melancia e abóbora até na skin de Madeira
+            meta.addEnchant(Enchantment.EFFICIENCY, 10, true);
+        }
+        if (resolvedSkin.customModelData() > 0) {
+            meta.setCustomModelData(resolvedSkin.customModelData());
         }
         meta.setUnbreakable(true);
-        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS);
+
+        Set<String> mergedUnlocked = new LinkedHashSet<>();
+        mergedUnlocked.add(defaultSkin.key());
+        mergedUnlocked.add(resolvedSkin.key());
+        if (unlockedSkins != null) mergedUnlocked.addAll(unlockedSkins);
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(toolIdKey, PersistentDataType.STRING, TOOL_TAG);
+        pdc.set(skinKey, PersistentDataType.STRING, resolvedSkin.key());
+        pdc.set(unlockedSkinsKey, PersistentDataType.STRING, String.join(",", mergedUnlocked));
+        pdc.set(axeKey, PersistentDataType.BOOLEAN, asAxe);
         pdc.set(expKey, PersistentDataType.INTEGER, exp);
         pdc.set(levelKey, PersistentDataType.INTEGER, level);
         pdc.set(blocksKey, PersistentDataType.INTEGER, blocksBroken);
@@ -256,8 +411,8 @@ public class ToolManager {
         int level = pdc.getOrDefault(levelKey, PersistentDataType.INTEGER, levels.firstKey());
         int blocks = pdc.getOrDefault(blocksKey, PersistentDataType.INTEGER, 0);
         boolean isMax = pdc.getOrDefault(maxKey, PersistentDataType.BOOLEAN, level >= maxLevel);
-        Material next = current.getType() == Material.DIAMOND_HOE ? Material.DIAMOND_AXE : Material.DIAMOND_HOE;
-        return createTool(next, exp, level, blocks, isMax, getEnchants(current));
+        boolean nextAsAxe = !isAxeMode(current);
+        return createTool(getSkin(current), nextAsAxe, exp, level, blocks, isMax, getEnchants(current), getUnlockedSkins(current));
     }
 
     public HarvestResult progressAndCalculateDrops(ItemStack tool, int baseExp, int blocksHarvested, int doubleFortuneCount) {
@@ -272,8 +427,9 @@ public class ToolManager {
         int xpEnchantLvl = enchants.getOrDefault(FarmEnchant.XP, 0);
         int doubleEnchantLvl = enchants.getOrDefault(FarmEnchant.DOBRO, 0);
 
+        ToolSkin skin = getSkin(tool);
         BoosterManager booster = plugin.getBoosterManager();
-        double xpMult = (1.0 + xpEnchantLvl * 0.25) * booster.getXpMultiplier();
+        double xpMult = (1.0 + xpEnchantLvl * 0.25) * skin.bonus() * booster.getXpMultiplier();
         int gainedExp = Math.max(0, (int) Math.round(baseExp * xpMult));
 
         if (!isMax && gainedExp > 0) {
@@ -296,9 +452,9 @@ public class ToolManager {
             dropAmount *= 2;
             doubled = true;
         }
-        dropAmount = Math.max(1, (int) Math.round(dropAmount * booster.getDropMultiplier()));
+        dropAmount = Math.max(1, (int) Math.round(dropAmount * skin.bonus() * booster.getDropMultiplier()));
 
-        ItemStack updated = createTool(tool.getType(), exp, level, totalBlocks, isMax, enchants);
+        ItemStack updated = createTool(skin, isAxeMode(tool), exp, level, totalBlocks, isMax, enchants, getUnlockedSkins(tool));
         return new HarvestResult(updated, dropAmount, gainedExp, exp, getLevelData(level).exp(), level, level > oldLevel, isMax, doubled);
     }
 

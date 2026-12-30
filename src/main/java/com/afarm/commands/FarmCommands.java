@@ -4,6 +4,7 @@ import com.afarm.AFarm;
 import com.afarm.command.BaseCommand;
 import com.afarm.command.CommandManager;
 import com.afarm.enums.FarmEnchant;
+import com.afarm.enums.ToolSkin;
 import com.afarm.manager.BoosterManager;
 import com.afarm.manager.ConfigManager;
 import com.afarm.manager.CropManager;
@@ -66,6 +67,90 @@ public class FarmCommands {
                 core.getToolManager().reload();
                 core.getEnchantMenu().reload();
                 cfg.msg(sender, "messages.reloaded");
+                return true;
+            }
+
+            // /afarm skin give <jogador> <skin> [quantia]  OU  /afarm skin <jogador> <skin>
+            if (args.length >= 1 && args[0].equalsIgnoreCase("skin")) {
+                ToolManager tm = core.getToolManager();
+                if (args.length >= 2 && args[1].equalsIgnoreCase("give")) {
+                    if (args.length < 4 || args.length > 5) {
+                        cfg.msg(sender, "messages.usage-skin-give");
+                        cfg.msg(sender, "messages.skin-list", "skins", String.join(", ", tm.getSkinKeys()));
+                        return true;
+                    }
+                    Player target = Bukkit.getPlayerExact(args[2]);
+                    if (target == null) {
+                        cfg.msg(sender, "messages.player-not-found");
+                        return true;
+                    }
+                    ToolSkin skin = tm.getSkinByKey(args[3]);
+                    if (skin == null) {
+                        cfg.msg(sender, "messages.usage-skin-give");
+                        cfg.msg(sender, "messages.skin-list", "skins", String.join(", ", tm.getSkinKeys()));
+                        return true;
+                    }
+                    int amount = 1;
+                    if (args.length == 5) {
+                        try {
+                            amount = Integer.parseInt(args[4]);
+                        } catch (NumberFormatException e) {
+                            cfg.msg(sender, "messages.invalid-number");
+                            return true;
+                        }
+                        if (amount <= 0) {
+                            cfg.msg(sender, "messages.invalid-number");
+                            return true;
+                        }
+                    }
+                    var overflow = target.getInventory().addItem(tm.createSkinItem(skin, amount));
+                    for (var drop : overflow.values()) {
+                        target.getWorld().dropItemNaturally(target.getLocation(), drop);
+                    }
+                    cfg.msg(target, "messages.skin-item-received", "amount", String.valueOf(amount), "skin", skin.displayName());
+                    if (!target.equals(sender)) {
+                        cfg.msg(sender, "messages.skin-item-sent", "amount", String.valueOf(amount), "skin", skin.displayName(), "target", target.getName());
+                    }
+                    return true;
+                }
+
+                if (args.length != 3) {
+                    cfg.msg(sender, "messages.usage-skin");
+                    cfg.msg(sender, "messages.skin-list", "skins", String.join(", ", tm.getSkinKeys()));
+                    return true;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    cfg.msg(sender, "messages.player-not-found");
+                    return true;
+                }
+                ToolSkin skin = tm.getSkinByKey(args[2]);
+                if (skin == null) {
+                    cfg.msg(sender, "messages.usage-skin");
+                    cfg.msg(sender, "messages.skin-list", "skins", String.join(", ", tm.getSkinKeys()));
+                    return true;
+                }
+                var inv = target.getInventory();
+                int foundSlot = -1;
+                if (tm.isTool(inv.getItemInMainHand())) {
+                    foundSlot = inv.getHeldItemSlot();
+                } else {
+                    for (int i = 0; i < inv.getSize(); i++) {
+                        if (tm.isTool(inv.getItem(i))) {
+                            foundSlot = i;
+                            break;
+                        }
+                    }
+                }
+                if (foundSlot == -1) {
+                    cfg.msg(sender, "messages.skin-no-tool", "target", target.getName());
+                    return true;
+                }
+                inv.setItem(foundSlot, tm.applySkin(inv.getItem(foundSlot), skin));
+                cfg.msg(target, "messages.skin-received", "skin", skin.displayName());
+                if (!target.equals(sender)) {
+                    cfg.msg(sender, "messages.skin-applied", "skin", skin.displayName(), "target", target.getName());
+                }
                 return true;
             }
 
@@ -160,7 +245,23 @@ public class FarmCommands {
 
         @Override
         public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
-            if (args.length == 1) return filterPrefix(List.of("reload", "booster"), args[0]);
+            if (args.length == 1) return filterPrefix(List.of("reload", "booster", "skin"), args[0]);
+            if (args[0].equalsIgnoreCase("skin")) {
+                if (args.length == 2) {
+                    List<String> opts = new ArrayList<>();
+                    opts.add("give");
+                    opts.addAll(onlineNames(""));
+                    return filterPrefix(opts, args[1]);
+                }
+                if (args[1].equalsIgnoreCase("give")) {
+                    if (args.length == 3) return onlineNames(args[2]);
+                    if (args.length == 4) return filterPrefix(core.getToolManager().getSkinKeys(), args[3]);
+                    if (args.length == 5) return List.of("1", "3", "5");
+                    return List.of();
+                }
+                if (args.length == 3) return filterPrefix(core.getToolManager().getSkinKeys(), args[2]);
+                return List.of();
+            }
             if (args.length == 2 && args[0].equalsIgnoreCase("booster")) {
                 return filterPrefix(List.of("drops", "xp", "tudo", "give", "stop"), args[1]);
             }

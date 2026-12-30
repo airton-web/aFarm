@@ -7,8 +7,10 @@ Plugin de sistema de farm evolutivo para **Paper 1.21+**, construído no estilo 
 ## Funcionalidades
 
 - **Ferramenta de Farm evolutiva (inquebrável):**
-  - **Botão Direito (sem Shift):** abre o **Menu de Encantamentos** da ferramenta (compra/evolução via `aEconomy` com preço progressivo por nível).
-  - **Shift + Botão Direito:** alterna entre **Enxada** e **Machado**.
+  - **Botão Direito (sem Shift):** abre o **Menu da Ferramenta** (Encantamentos via `aEconomy` + botão **Skins da Ferramenta**).
+  - **Shift + Botão Direito:** alterna entre **Enxada** e **Machado** (o Machado já vem com **Eficiência X oculta**, quebrando melancia e abóbora sem delay e sem exibir o encantamento na lore).
+  - **Sistema de Skins customizáveis (`skins.list` no `config.yml`):** começa na skin padrão **Madeira (`1x`)**, com progressão (`pedra 1.5x`, `ferro 2x`, `ouro 2.5x`, `diamante 3x`, `netherite 3.5x`) e suporte a criar quantas skins novas quiser (com `bonus`, degradê próprio e `custom-model-data`).
+  - Skins são entregues como item via `/afarm skin give`, desbloqueadas por drag-and-drop na ferramenta e trocáveis no **Menu de Skins**.
   - Evolui por níveis (`levels` no `config.yml`) aumentando a **Fortuna** (valor direto: Fortuna 5 = 5 itens por colheita; dobro na cana dupla).
   - Nome exibe o contador de plantações quebradas (`Enxada de Farm [0]`) e a lore mostra **Nível**, **Fortuna**, **Encantamentos** e **barra de progresso de EXP**.
   - Action bar em tempo real na colheita e **Level Up** com som, partículas, título e mensagem no chat.
@@ -49,6 +51,8 @@ Plugin de sistema de farm evolutivo para **Paper 1.21+**, construído no estilo 
 | `/afarm` | `/gf` | `/afarm reload` | `afarm.admin` | Recarrega `config.yml`, `messages.yml`, plantações, crescimento, níveis e preços de encantamentos. |
 | `/afarm booster` | `/gf booster` | `/afarm booster <drops\|xp\|tudo\|stop> [mult] [min]` | `afarm.admin` | Ativa ou encerra um booster global de farm. |
 | `/afarm booster give` | `/gf booster give` | `/afarm booster give <jogador> <drops\|xp\|tudo> <mult> <min> [qtd]` | `afarm.admin` | Entrega o item ativável de Booster (`NETHER_STAR`). |
+| `/afarm skin` | `/gf skin` | `/afarm skin <jogador> <skin>` | `afarm.admin` | Desbloqueia e aplica uma skin diretamente na ferramenta do jogador. |
+| `/afarm skin give` | `/gf skin give` | `/afarm skin give <jogador> <skin> [qtd]` | `afarm.admin` | Entrega o item de Skin (drag-and-drop na ferramenta para desbloquear). |
 | `/enxada` | `/ferramenta` | `/enxada [jogador]` | `afarm.admin` | Entrega uma Ferramenta de Farm. |
 | `/crop` | — | `/crop <jogador> <semente> <quantia>` | `afarm.admin` | Entrega sementes customizadas. |
 | `/enchantfarm` | — | `/enchantfarm <jogador> <area\|velocidade\|xp\|dobro> <nivel> [quantia]` | `afarm.admin` | Entrega livros de encantamento aplicáveis na ferramenta. |
@@ -101,11 +105,11 @@ src/main/java/com/afarm/
 ├── AFarm.java                  # Classe principal e hooks (aEconomy, PAPI)
 ├── command/                    # BaseCommand e CommandManager
 ├── commands/FarmCommands.java  # Comandos e TabCompleters
-├── enums/FarmEnchant.java      # Encantamentos da ferramenta
+├── enums/                      # FarmEnchant e ToolSkin (dinâmico via config)
 ├── hook/FarmTopHook.java       # Integração do Farm Top no /tops do aEconomy
-├── listener/FarmListener.java  # Plantio, colheita, área, livros, booster e troca de ferramenta
+├── listener/FarmListener.java  # Plantio, colheita, área, livros, skins, booster e troca de ferramenta
 ├── manager/                    # Config, Crop, CropGrowth, Tool, Booster (+BossBar), Stats
-├── menu/ToolEnchantMenu.java   # Menu GUI de evolução de encantamentos com aEconomy
+├── menu/                       # ToolEnchantMenu e ToolSkinMenu
 ├── placeholders/               # Expansão do PlaceholderAPI
 └── utils/TextUtil.java         # Small Caps + MiniMessage + Hex/Legado
 ```
