@@ -21,6 +21,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -309,6 +310,40 @@ public class FarmListener implements Listener {
                 && event.getClickedBlock().getType() == Material.FARMLAND) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        plugin.getBoosterManager().showBossBar(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onUseBoosterItem(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+
+        Player player = event.getPlayer();
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        var data = plugin.getBoosterManager().readBoosterItem(hand);
+        if (data == null) return;
+
+        event.setCancelled(true);
+
+        if (plugin.getBoosterManager().isActive()) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
+            cfg.msg(player, "messages.booster-already-active", "status", plugin.getBoosterManager().getStatusText());
+            return;
+        }
+
+        if (hand.getAmount() > 1) {
+            hand.setAmount(hand.getAmount() - 1);
+            player.getInventory().setItemInMainHand(hand);
+        } else {
+            player.getInventory().setItemInMainHand(null);
+        }
+
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
+        plugin.getBoosterManager().start(data.type(), data.multiplier(), data.minutes(), player.getName());
     }
 
     @EventHandler

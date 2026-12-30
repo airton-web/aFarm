@@ -76,6 +76,58 @@ public class FarmCommands {
                     }
                     return true;
                 }
+                // /afarm booster give <jogador> <drops|xp|tudo> <mult> <minutos> [quantia]
+                if (args[1].equalsIgnoreCase("give")) {
+                    if (args.length < 6 || args.length > 7) {
+                        cfg.msg(sender, "messages.usage-booster-give");
+                        return true;
+                    }
+                    Player target = Bukkit.getPlayerExact(args[2]);
+                    if (target == null) {
+                        cfg.msg(sender, "messages.player-not-found");
+                        return true;
+                    }
+                    BoosterManager.BoosterType type = BoosterManager.BoosterType.fromString(args[3]);
+                    if (type == null) {
+                        cfg.msg(sender, "messages.usage-booster-give");
+                        return true;
+                    }
+                    double mult;
+                    int minutes;
+                    int amount = 1;
+                    try {
+                        mult = Double.parseDouble(args[4]);
+                        minutes = Integer.parseInt(args[5]);
+                        if (args.length == 7) amount = Integer.parseInt(args[6]);
+                    } catch (NumberFormatException e) {
+                        cfg.msg(sender, "messages.invalid-number");
+                        return true;
+                    }
+                    if (!Double.isFinite(mult) || mult <= 1.0 || minutes <= 0 || amount <= 0) {
+                        cfg.msg(sender, "messages.invalid-number");
+                        return true;
+                    }
+                    var item = core.getBoosterManager().createBoosterItem(type, mult, minutes, amount);
+                    var overflow = target.getInventory().addItem(item);
+                    for (var drop : overflow.values()) {
+                        target.getWorld().dropItemNaturally(target.getLocation(), drop);
+                    }
+                    String multStr = BoosterManager.formatMultiplier(mult);
+                    cfg.msg(target, "messages.booster-item-received",
+                            "amount", String.valueOf(amount),
+                            "multiplier", multStr,
+                            "type", type.getLabel(),
+                            "minutes", String.valueOf(minutes));
+                    if (!target.equals(sender)) {
+                        cfg.msg(sender, "messages.booster-item-sent",
+                                "amount", String.valueOf(amount),
+                                "multiplier", multStr,
+                                "type", type.getLabel(),
+                                "minutes", String.valueOf(minutes),
+                                "target", target.getName());
+                    }
+                    return true;
+                }
                 if (args.length == 4) {
                     BoosterManager.BoosterType type = BoosterManager.BoosterType.fromString(args[1]);
                     if (type == null) {
@@ -110,7 +162,15 @@ public class FarmCommands {
         public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
             if (args.length == 1) return filterPrefix(List.of("reload", "booster"), args[0]);
             if (args.length == 2 && args[0].equalsIgnoreCase("booster")) {
-                return filterPrefix(List.of("drops", "xp", "tudo", "stop"), args[1]);
+                return filterPrefix(List.of("drops", "xp", "tudo", "give", "stop"), args[1]);
+            }
+            if (args[0].equalsIgnoreCase("booster") && args[1].equalsIgnoreCase("give")) {
+                if (args.length == 3) return onlineNames(args[2]);
+                if (args.length == 4) return filterPrefix(List.of("drops", "xp", "tudo"), args[3]);
+                if (args.length == 5) return List.of("2", "3", "5");
+                if (args.length == 6) return List.of("5", "15", "30", "60");
+                if (args.length == 7) return List.of("1", "3", "5");
+                return List.of();
             }
             if (args.length == 3 && args[0].equalsIgnoreCase("booster") && !args[1].equalsIgnoreCase("stop")) {
                 return List.of("2", "3", "5");

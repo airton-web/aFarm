@@ -5,7 +5,8 @@ commands:
 messages:
   reloaded: "%prefix%<gradient:#56AB2F:#A8E063>Configuração recarregada com sucesso!</gradient>"
   usage-afarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm reload | /afarm booster <drops|xp|tudo|stop>"
-  usage-booster: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster <drops|xp|tudo> <multiplicador> <minutos>"
+  usage-booster: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster <drops|xp|tudo|give|stop> ..."
+  usage-booster-give: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster give <jogador> <drops|xp|tudo> <multiplicador> <minutos> [quantia]"
   usage-tool: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/enxada [jogador]"
   usage-crop: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/crop <jogador> <semente> <quantia>"
   usage-enchantfarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/enchantfarm <jogador> <area|velocidade|xp|dobro> <nivel> [quantia]"
@@ -37,6 +38,11 @@ messages:
   level-up-chat: "%prefix%<gradient:#F7971E:#FFD200>Sua ferramenta de Farm evoluiu para o nível</gradient> &f%level%<gradient:#F7971E:#FFD200>!</gradient>"
 
   booster-started: "%prefix%<gradient:#F7971E:#FFD200>Booster ativado!</gradient> &f%multiplier%x %type% &7por &f%minutes% min&7."
+  booster-activated-by: "%prefix%&f%player% <gradient:#F7971E:#FFD200>ativou um Booster!</gradient> &f%multiplier%x %type% &7por &f%minutes% min&7."
+  booster-bossbar: "<gradient:#F7971E:#FFD200>Booster Ativo:</gradient> &f%multiplier%x %type% &8| &e%time%"
+  booster-already-active: "%prefix%<gradient:#FF416C:#FF4B2B>Já existe um booster ativo:</gradient> &f%status%"
+  booster-item-received: "%prefix%<gradient:#F7971E:#FFD200>Você recebeu</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Booster %multiplier%x %type%</gradient> &7(%minutes% min)."
+  booster-item-sent: "%prefix%<gradient:#F7971E:#FFD200>Você enviou</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Booster %multiplier%x %type%</gradient> &7(%minutes% min) para &f%target%."
   booster-ended: "%prefix%<gradient:#FF416C:#FF4B2B>O booster global de farm terminou.</gradient>"
   booster-none: "%prefix%<gradient:#FF416C:#FF4B2B>Não há nenhum booster ativo no momento.</gradient>"
 
@@ -67,3 +73,10 @@ menu:
   enchant-next: "&7Próximo nível: &a%next%"
   enchant-price: "&7Preço: <gradient:#F7971E:#FFD200>%price% %currency%</gradient>"
   enchant-click: "&eClique para evoluir!"
+
+booster-item:
+  name: "<gradient:#F7971E:#FFD200>Booster de Farm</gradient> &e(%multiplier%x %type%)"
+  lore-type: "&7Tipo: &f%type%"
+  lore-mult: "&7Multiplicador: <gradient:#56AB2F:#A8E063>%multiplier%x</gradient>"
+  lore-duration: "&7Duração: &f%minutes% minutos"
+  lore-use: "&eBotão direito para ativar para todo o servidor!"

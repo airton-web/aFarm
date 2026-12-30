@@ -2,6 +2,7 @@ package com.afarm;
 
 import com.afarm.command.CommandManager;
 import com.afarm.commands.FarmCommands;
+import com.afarm.hook.FarmTopHook;
 import com.afarm.listener.FarmListener;
 import com.afarm.manager.BoosterManager;
 import com.afarm.manager.ConfigManager;
@@ -50,6 +51,11 @@ public final class AFarm extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new FarmListener(this, cropManager, growthManager, toolManager), this);
         getServer().getPluginManager().registerEvents(enchantMenu, this);
         new FarmCommands(this);
+
+        if (Bukkit.getPluginManager().isPluginEnabled("aEconomy")) {
+            FarmTopHook.register(this, statsManager);
+            getLogger().info("Farm Top registrado no menu /tops do aEconomy.");
+        }
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new AFarmPlaceholders(this).register();
