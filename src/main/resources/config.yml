@@ -1,0 +1,102 @@
+prefix: "<dark_gray>[<gradient:#56AB2F:#A8E063>aFarm</gradient><dark_gray>]<white> "
+
+small-caps:
+  enabled: true
+
+options:
+  # Mundos permitidos para plantar/colher (lista vazia = todos os mundos)
+  worlds:
+    - terrenos
+  # Exige a semente customizada dada via /crop para plantar
+  require-custom-seed: true
+  # Entrega o item customizado (nome, lore e tag PDC afarm:crop_item) ao colher
+  custom-drop: true
+  default-drop-lore:
+    - ""
+    - "&7Item especial de farm."
+    - "&7Use para compactar e vender."
+  # Permite quebrar blocos de abóbora e melancia
+  break-pumpkin: true
+  break-melon: true
+  # Crescimento acelerado das plantações recém-plantadas/colhidas (entre min e max segundos)
+  growth:
+    enabled: true
+    min-seconds: 30
+    max-seconds: 60
+
+levels:
+  1:
+    exp: 10
+    fortune: 1
+  2:
+    exp: 15
+    fortune: 2
+  3:
+    exp: 20
+    fortune: 3
+  4:
+    exp: 25
+    fortune: 4
+  5:
+    exp: 30
+    fortune: 5
+  6:
+    exp: 35
+    fortune: 5
+  7:
+    exp: 40
+    fortune: 6
+  8:
+    exp: 45
+    fortune: 7
+  9:
+    exp: 50
+    fortune: 8
+  10:
+    exp: 55
+    fortune: 9
+  11:
+    exp: 100
+    fortune: 10
+
+crops:
+  trigo:
+    item: WHEAT
+    drop-name: "<gradient:#F7971E:#FFD200>Trigo Especial</gradient>"
+    active: true
+    exp: 1
+  batata:
+    item: POTATO
+    drop-name: "<gradient:#D1913C:#FFD194>Batata Especial</gradient>"
+    active: true
+    exp: 2
+  cenoura:
+    item: CARROT
+    drop-name: "<gradient:#FF8008:#FFC837>Cenoura Especial</gradient>"
+    active: true
+    exp: 3
+  fungo:
+    item: NETHER_WART
+    drop-name: "<gradient:#CB2D3E:#EF473A>Fungo Especial</gradient>"
+    active: true
+    exp: 5
+  abobora:
+    item: PUMPKIN
+    drop-name: "<gradient:#FF7E00:#FFB347>Abóbora Especial</gradient>"
+    active: true
+    exp: 5
+  melancia:
+    item: MELON_SLICE
+    drop-name: "<gradient:#56AB2F:#EF473A>Melancia Especial</gradient>"
+    active: true
+    exp: 5
+  cana:
+    item: SUGAR_CANE
+    drop-name: "<gradient:#56AB2F:#A8E063>Cana Especial</gradient>"
+    active: true
+    exp: 5
+  cacau:
+    item: COCOA_BEANS
+    drop-name: "<gradient:#8E54E9:#D1913C>Cacau Especial</gradient>"
+    active: true
+    exp: 5

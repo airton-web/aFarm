@@ -1,0 +1,52 @@
+commands:
+  no-permission: "%prefix%<gradient:#FF416C:#FF4B2B>Você não tem permissão para isso.</gradient>"
+  player-only: "%prefix%<gradient:#FF416C:#FF4B2B>Apenas jogadores podem usar este comando.</gradient>"
+
+messages:
+  reloaded: "%prefix%<gradient:#56AB2F:#A8E063>Configuração recarregada com sucesso!</gradient>"
+  usage-afarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm reload | /afarm booster <drops|xp|tudo|stop>"
+  usage-booster: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/afarm booster <drops|xp|tudo> <multiplicador> <minutos>"
+  usage-tool: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/enxada [jogador]"
+  usage-crop: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/crop <jogador> <semente> <quantia>"
+  usage-enchantfarm: "%prefix%<gradient:#FF416C:#FF4B2B>Uso:</gradient> &f/enchantfarm <jogador> <area|velocidade|xp|dobro> <nivel> [quantia]"
+  crop-list: "%prefix%<gradient:#56AB2F:#A8E063>Sementes:</gradient> &f%crops%"
+
+  player-not-found: "%prefix%<gradient:#FF416C:#FF4B2B>Jogador não encontrado.</gradient>"
+  invalid-number: "%prefix%<gradient:#FF416C:#FF4B2B>Insira um número inteiro maior que zero.</gradient>"
+  target-inventory-full: "%prefix%<gradient:#FF416C:#FF4B2B>O jogador está com o inventário cheio!</gradient>"
+  inventory-full: "<gradient:#FF416C:#FF4B2B>Seu inventário está cheio!</gradient>"
+
+  tool-received: "%prefix%<gradient:#56AB2F:#A8E063>Você recebeu uma ferramenta de Farm!</gradient>"
+  tool-sent: "%prefix%<gradient:#56AB2F:#A8E063>Você enviou uma ferramenta de Farm para</gradient> &f%target%<gradient:#56AB2F:#A8E063>.</gradient>"
+  tool-switched-axe: "%prefix%<gradient:#56AB2F:#A8E063>Ferramenta alterada para</gradient> &fMachado<gradient:#56AB2F:#A8E063>!</gradient>"
+  tool-switched-hoe: "%prefix%<gradient:#56AB2F:#A8E063>Ferramenta alterada para</gradient> &fEnxada<gradient:#56AB2F:#A8E063>!</gradient>"
+
+  crop-received: "%prefix%<gradient:#56AB2F:#A8E063>Você recebeu</gradient> &f%amount%x <gradient:#F7971E:#FFD200>%crop%</gradient><gradient:#56AB2F:#A8E063>.</gradient>"
+  crop-sent: "%prefix%<gradient:#56AB2F:#A8E063>Você enviou</gradient> &f%amount%x <gradient:#F7971E:#FFD200>%crop%</gradient> <gradient:#56AB2F:#A8E063>para</gradient> &f%target%<gradient:#56AB2F:#A8E063>.</gradient>"
+  enchant-received: "%prefix%<gradient:#8E54E9:#4776E6>Você recebeu</gradient> &f%amount%x <gradient:#8E54E9:#4776E6>%enchant% %level%</gradient>!"
+  enchant-sent: "%prefix%<gradient:#8E54E9:#4776E6>Você enviou</gradient> &f%amount%x <gradient:#8E54E9:#4776E6>%enchant% %level%</gradient> <gradient:#56AB2F:#A8E063>para</gradient> &f%target%."
+  enchant-applied: "%prefix%<gradient:#8E54E9:#4776E6>Encantamento</gradient> &f%enchant% %level% <gradient:#56AB2F:#A8E063>aplicado na ferramenta!</gradient>"
+  enchant-already-higher: "%prefix%<gradient:#FF416C:#FF4B2B>Sua ferramenta já possui esse encantamento em nível igual ou maior!</gradient>"
+
+  level-up-title: "<gradient:#F7971E:#FFD200>LEVEL UP!</gradient>"
+  level-up-subtitle: "<gradient:#56AB2F:#A8E063>Ferramenta evoluiu para o nível</gradient> &f%level%"
+  level-up-chat: "%prefix%<gradient:#F7971E:#FFD200>Sua ferramenta de Farm evoluiu para o nível</gradient> &f%level%<gradient:#F7971E:#FFD200>!</gradient>"
+
+  booster-started: "%prefix%<gradient:#F7971E:#FFD200>Booster ativado!</gradient> &f%multiplier%x %type% &7por &f%minutes% min&7."
+  booster-ended: "%prefix%<gradient:#FF416C:#FF4B2B>O booster global de farm terminou.</gradient>"
+  booster-none: "%prefix%<gradient:#FF416C:#FF4B2B>Não há nenhum booster ativo no momento.</gradient>"
+
+  farmtop-header: "%prefix%<gradient:#F7971E:#FFD200>Top 10 Farmers</gradient>"
+  farmtop-empty: "&7Ninguém colheu plantações ainda."
+  farmtop-entry: "&e#%pos% &f%player% &8- <gradient:#56AB2F:#A8E063>%blocks%</gradient> &7colhidas"
+
+  world-blocked-plant: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode plantar neste mundo!</gradient>"
+  world-blocked-break: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode quebrar plantações neste mundo!</gradient>"
+  crop-disabled: "%prefix%<gradient:#FF416C:#FF4B2B>Esta plantação está desativada!</gradient>"
+  custom-seed-required: "%prefix%<gradient:#FF416C:#FF4B2B>Você só pode plantar com a semente especial!</gradient>"
+  sugar-cane-sand-only: "%prefix%<gradient:#FF416C:#FF4B2B>Você só pode plantar cana na Areia!</gradient>"
+  no-permission-plant: "%prefix%<gradient:#FF416C:#FF4B2B>Você não tem permissão para plantar isso!</gradient>"
+  no-permission-harvest: "%prefix%<gradient:#FF416C:#FF4B2B>Você não tem permissão para colher isso!</gradient>"
+  require-farm-tool: "%prefix%<gradient:#FF416C:#FF4B2B>Você só pode quebrar plantações com a</gradient> <gradient:#F7971E:#FFD200>Ferramenta de Farm</gradient><gradient:#FF416C:#FF4B2B>.</gradient>"
+  cannot-break-soil: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode quebrar abaixo da plantação!</gradient>"
+  cannot-break-cocoa-log: "%prefix%<gradient:#FF416C:#FF4B2B>Você não pode quebrar o tronco se há Cacau plantado!</gradient>"

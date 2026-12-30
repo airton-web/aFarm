@@ -1,0 +1,75 @@
+name: aFarm
+version: '1.0.0'
+main: com.afarm.AFarm
+api-version: '1.21'
+description: Sistema de farm com ferramentas evolutivas, sementes customizadas e níveis.
+prefix: aFarm
+softdepend: [PlaceholderAPI]
+
+commands:
+  afarm:
+    description: Comando principal do aFarm
+    aliases: [gf]
+    usage: /<command> <reload|booster>
+    permission: afarm.admin
+  enxada:
+    description: Entrega uma ferramenta de Farm
+    aliases: [ferramenta]
+    usage: /<command> [jogador]
+    permission: afarm.admin
+  crop:
+    description: Entrega sementes customizadas
+    usage: /<command> <jogador> <semente> <quantia>
+    permission: afarm.admin
+  enchantfarm:
+    description: Entrega livros de encantamento de farm
+    usage: /<command> <jogador> <encantamento> <nivel> [quantia]
+    permission: afarm.admin
+  farmtop:
+    description: Mostra o ranking dos maiores farmers
+    usage: /<command>
+    permission: afarm.farmtop
+
+permissions:
+  afarm.admin:
+    description: Acesso a todos os comandos de admin do aFarm
+    default: op
+  afarm.farmtop:
+    description: Permite ver o ranking /farmtop
+    default: true
+  afarm.farm.*:
+    description: Permissão para todas as plantações
+    default: op
+    children:
+      afarm.farm.trigo: true
+      afarm.farm.batata: true
+      afarm.farm.cenoura: true
+      afarm.farm.fungo: true
+      afarm.farm.abobora: true
+      afarm.farm.melancia: true
+      afarm.farm.cana: true
+      afarm.farm.cacau: true
+  afarm.farm.trigo:
+    description: Permissão da farm de Trigo
+    default: false
+  afarm.farm.batata:
+    description: Permissão da farm de Batata
+    default: false
+  afarm.farm.cenoura:
+    description: Permissão da farm de Cenoura
+    default: false
+  afarm.farm.fungo:
+    description: Permissão da farm de Fungo
+    default: false
+  afarm.farm.abobora:
+    description: Permissão da farm de Abóbora
+    default: false
+  afarm.farm.melancia:
+    description: Permissão da farm de Melancia
+    default: false
+  afarm.farm.cana:
+    description: Permissão da farm de Cana
+    default: false
+  afarm.farm.cacau:
+    description: Permissão da farm de Cacau
+    default: false
