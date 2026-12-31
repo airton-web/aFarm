@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 
 public class ConfigManager {
 
-    private static final String DEFAULT_PREFIX = "<dark_gray>[<gradient:#56AB2F:#A8E063>aFarm</gradient><dark_gray>]<white> ";
+    private static final String DEFAULT_PREFIX = "";
 
     private final AFarm plugin;
     private FileConfiguration config;
