@@ -29,6 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ToolManager {
 
     private static final String TOOL_TAG = "farmtool";
+    private static final Set<String> BUILT_IN_TEXTURE_SKINS = Set.of("madeira", "pedra", "ferro", "ouro", "diamante", "netherite");
     private static final BlockFace[] CARDINALS = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
 
     private final AFarm plugin;
@@ -190,6 +191,8 @@ public class ToolManager {
         meta.addEnchant(Enchantment.SHARPNESS, 1, true);
         if (skin.customModelData() > 0) {
             meta.setCustomModelData(skin.customModelData());
+        } else if (plugin.getConfig().getBoolean("skins.custom-textures", true) && BUILT_IN_TEXTURE_SKINS.contains(skin.key())) {
+            meta.setItemModel(new NamespacedKey("acore", "foice_farm_" + skin.key()));
         }
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES);
         meta.getPersistentDataContainer().set(skinItemKey, PersistentDataType.STRING, skin.key());
@@ -324,7 +327,7 @@ public class ToolManager {
     public ItemStack createTool(ToolSkin skin, boolean asAxe, int exp, int level, int blocksBroken, boolean isMax, Map<FarmEnchant, Integer> enchants, Set<String> unlockedSkins) {
         ToolSkin resolvedSkin = skin != null ? skin : defaultSkin;
         Material toolType = resolvedSkin.getMaterial(asAxe);
-        String toolName = asAxe ? "Machado" : "Enxada";
+        String toolName = asAxe ? "Machado" : "Foice";
 
         LevelData levelData = getLevelData(level);
         int needExp = levelData.exp();
@@ -377,6 +380,8 @@ public class ToolManager {
         }
         if (resolvedSkin.customModelData() > 0) {
             meta.setCustomModelData(resolvedSkin.customModelData());
+        } else if (plugin.getConfig().getBoolean("skins.custom-textures", true) && BUILT_IN_TEXTURE_SKINS.contains(resolvedSkin.key())) {
+            meta.setItemModel(new NamespacedKey("acore", (asAxe ? "machado_farm_" : "foice_farm_") + resolvedSkin.key()));
         }
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS);
