@@ -7,7 +7,6 @@ import com.afarm.manager.ToolManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -102,13 +101,8 @@ public class ToolSkinMenu implements Listener {
             lore.add(cfg.getComponent("skin-menu.status-locked"));
         }
 
-        if (unlocked) {
-            if (skin.customModelData() > 0) {
-                meta.setCustomModelData(skin.customModelData());
-            } else if (plugin.getConfig().getBoolean("skins.custom-textures", true)
-                    && Set.of("madeira", "pedra", "ferro", "ouro", "diamante", "netherite").contains(skin.key())) {
-                meta.setItemModel(new NamespacedKey("acore", "foice_farm_" + skin.key()));
-            }
+        if (unlocked && skin.customModelData() > 0) {
+            meta.setCustomModelData(skin.customModelData());
         }
 
         meta.lore(lore);
