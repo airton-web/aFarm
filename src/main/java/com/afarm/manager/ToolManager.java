@@ -415,7 +415,7 @@ public class ToolManager {
         return createTool(getSkin(current), nextAsAxe, exp, level, blocks, isMax, getEnchants(current), getUnlockedSkins(current));
     }
 
-    public HarvestResult progressAndCalculateDrops(ItemStack tool, int baseExp, int blocksHarvested, int doubleFortuneCount) {
+    public HarvestResult progressAndCalculateDrops(UUID playerId, ItemStack tool, int baseExp, int blocksHarvested, int doubleFortuneCount) {
         PersistentDataContainer pdc = tool.getItemMeta().getPersistentDataContainer();
         int exp = pdc.getOrDefault(expKey, PersistentDataType.INTEGER, 0);
         int oldLevel = pdc.getOrDefault(levelKey, PersistentDataType.INTEGER, levels.firstKey());
@@ -429,7 +429,7 @@ public class ToolManager {
 
         ToolSkin skin = getSkin(tool);
         BoosterManager booster = plugin.getBoosterManager();
-        double xpMult = (1.0 + xpEnchantLvl * 0.25) * skin.bonus() * booster.getXpMultiplier();
+        double xpMult = (1.0 + xpEnchantLvl * 0.25) * skin.bonus() * booster.getXpMultiplier(playerId);
         int gainedExp = Math.max(0, (int) Math.round(baseExp * xpMult));
 
         if (!isMax && gainedExp > 0) {
@@ -452,7 +452,7 @@ public class ToolManager {
             dropAmount *= 2;
             doubled = true;
         }
-        dropAmount = Math.max(1, (int) Math.round(dropAmount * skin.bonus() * booster.getDropMultiplier()));
+        dropAmount = Math.max(1, (int) Math.round(dropAmount * skin.bonus() * booster.getDropMultiplier(playerId)));
 
         ItemStack updated = createTool(skin, isAxeMode(tool), exp, level, totalBlocks, isMax, enchants, getUnlockedSkins(tool));
         return new HarvestResult(updated, dropAmount, gainedExp, exp, getLevelData(level).exp(), level, level > oldLevel, isMax, doubled);

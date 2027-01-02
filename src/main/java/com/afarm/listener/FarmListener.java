@@ -235,7 +235,7 @@ public class FarmListener implements Listener {
 
         // totalBlocksBroken já inclui o 2º bloco da cana dupla, então doubleFortuneCount = 0
         ToolManager.HarvestResult result = toolManager.progressAndCalculateDrops(
-                hand, totalBaseExp, totalBlocksBroken, 0);
+                player.getUniqueId(), hand, totalBaseExp, totalBlocksBroken, 0);
         player.getInventory().setItemInMainHand(result.updatedTool());
 
         // Distribui os drops proporcionalmente quando a área colhe culturas diferentes juntas
@@ -376,9 +376,9 @@ public class FarmListener implements Listener {
 
         event.setCancelled(true);
 
-        if (plugin.getBoosterManager().isActive()) {
+        if (plugin.getBoosterManager().isActive(player.getUniqueId())) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1.0f);
-            cfg.msg(player, "messages.booster-already-active", "status", plugin.getBoosterManager().getStatusText());
+            cfg.msg(player, "messages.booster-already-active", "status", plugin.getBoosterManager().getStatusText(player.getUniqueId()));
             return;
         }
 
@@ -390,7 +390,7 @@ public class FarmListener implements Listener {
         }
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.9f, 1.1f);
-        plugin.getBoosterManager().start(data.type(), data.multiplier(), data.minutes(), player.getName());
+        plugin.getBoosterManager().startForPlayer(player, data.type(), data.multiplier(), data.minutes());
     }
 
     @EventHandler

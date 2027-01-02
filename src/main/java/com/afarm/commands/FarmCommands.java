@@ -213,8 +213,25 @@ public class FarmCommands {
                     }
                     return true;
                 }
-                if (args.length == 4) {
-                    BoosterManager.BoosterType type = BoosterManager.BoosterType.fromString(args[1]);
+                if (args.length == 4 || args.length == 5) {
+                    // /afarm booster <jogador> <tipo> <mult> <min> OU /afarm booster <tipo> <mult> <min> (para si mesmo)
+                    Player target;
+                    int offset;
+                    if (args.length == 5) {
+                        target = Bukkit.getPlayerExact(args[1]);
+                        offset = 2;
+                    } else if (sender instanceof Player p) {
+                        target = p;
+                        offset = 1;
+                    } else {
+                        cfg.msg(sender, "messages.usage-booster");
+                        return true;
+                    }
+                    if (target == null) {
+                        cfg.msg(sender, "messages.player-not-found");
+                        return true;
+                    }
+                    BoosterManager.BoosterType type = BoosterManager.BoosterType.fromString(args[offset]);
                     if (type == null) {
                         cfg.msg(sender, "messages.usage-booster");
                         return true;
@@ -222,8 +239,8 @@ public class FarmCommands {
                     double mult;
                     int minutes;
                     try {
-                        mult = Double.parseDouble(args[2]);
-                        minutes = Integer.parseInt(args[3]);
+                        mult = Double.parseDouble(args[offset + 1]);
+                        minutes = Integer.parseInt(args[offset + 2]);
                     } catch (NumberFormatException e) {
                         cfg.msg(sender, "messages.invalid-number");
                         return true;
@@ -232,7 +249,7 @@ public class FarmCommands {
                         cfg.msg(sender, "messages.invalid-number");
                         return true;
                     }
-                    core.getBoosterManager().start(type, mult, minutes);
+                    core.getBoosterManager().startForPlayer(target, type, mult, minutes);
                     return true;
                 }
                 cfg.msg(sender, "messages.usage-booster");
