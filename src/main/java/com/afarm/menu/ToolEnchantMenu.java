@@ -102,67 +102,35 @@ public class ToolEnchantMenu implements Listener {
     private static final int[] PODIUM_SLOTS = {4, 12, 14, 19, 20, 21, 22, 23, 24, 25};
 
     public void openTopMenu(Player player) {
+        player.closeInventory();
         ConfigManager cfg = plugin.getConfigManager();
         StatsManager stats = plugin.getStatsManager();
-        Inventory inv = Bukkit.createInventory(
-                new TopMenuHolder(),
-                45,
-                cfg.toComponent("<gradient:#FF4E00:#FFD700><bold>Rankings</bold></gradient> &8» <gradient:#56AB2F:#A8E063>Plantações</gradient>")
-        );
-
         List<StatsManager.PlayerStat> top = stats.getTop(10);
-        long leaderBlocks = top.isEmpty() ? 0L : top.get(0).blocks();
 
-        for (int i = 0; i < PODIUM_SLOTS.length; i++) {
-            int pos = i + 1;
-            if (i < top.size()) {
+        player.sendMessage(Component.empty());
+        player.sendMessage(cfg.toComponent(" <gradient:#FF4E00:#FFD700><bold>TOP 10</bold></gradient> &8» <gradient:#56AB2F:#A8E063>Plantações</gradient>"));
+        player.sendMessage(Component.empty());
+
+        if (top.isEmpty()) {
+            player.sendMessage(cfg.toComponent("  &7Ninguém no ranking ainda."));
+        } else {
+            for (int i = 0; i < top.size(); i++) {
                 StatsManager.PlayerStat entry = top.get(i);
-                List<String> lore = new ArrayList<>();
-                lore.add("");
-                lore.add(" &8▪ &7Plantações: &a" + MoneyFormat.format(entry.blocks()));
-                if (pos == 1) {
-                    lore.add(" &8▪ &6👑 Líder do servidor!");
-                } else if (leaderBlocks > entry.blocks()) {
-                    lore.add(" &8▪ &7Atrás do #1: &c-" + MoneyFormat.format(leaderBlocks - entry.blocks()));
-                }
-                inv.setItem(PODIUM_SLOTS[i], buildPlayerHead(entry.uuid(), entry.name(),
-                        podiumTitle(pos, entry.name()), lore));
-            } else {
-                inv.setItem(PODIUM_SLOTS[i], buildEmptyHead(pos));
+                String pos = switch (i + 1) {
+                    case 1 -> "<gradient:#FFD700:#FF8C00><bold>1º</bold></gradient>";
+                    case 2 -> "<gradient:#E0E0E0:#A8A8A8><bold>2º</bold></gradient>";
+                    case 3 -> "<gradient:#CD7F32:#FFAA00><bold>3º</bold></gradient>";
+                    default -> "&8" + (i + 1) + "º";
+                };
+                player.sendMessage(cfg.toComponent("  " + pos + " &f" + entry.name() + " &8— &a" + MoneyFormat.format(entry.blocks()) + " &7plantações"));
             }
         }
 
-        ItemStack sep = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta sepMeta = sep.getItemMeta();
-        sepMeta.displayName(Component.empty());
-        sep.setItemMeta(sepMeta);
-        for (int s = 27; s <= 35; s++) inv.setItem(s, sep);
-
-        ItemStack allTops = new ItemStack(Material.NETHER_STAR);
-        ItemMeta aMeta = allTops.getItemMeta();
-        aMeta.displayName(cfg.toComponent("<gradient:#FF4E00:#FFD700><bold>Todos os Rankings</bold></gradient>"));
-        aMeta.lore(List.of(Component.empty(), cfg.toComponent("&7Abrir o menu geral de &f/tops")));
-        allTops.setItemMeta(aMeta);
-        inv.setItem(38, allTops);
-
         int myRank = stats.getRank(player.getUniqueId());
         long myBlocks = stats.getBlocks(player.getUniqueId());
-        inv.setItem(40, buildPlayerHead(player.getUniqueId(), player.getName(),
-                "<gradient:#FF4E00:#FFD700><bold>Sua Posição</bold></gradient>",
-                List.of(
-                        "",
-                        " &8▪ &7Posição: &e" + (myRank > 0 ? "#" + myRank : "-"),
-                        " &8▪ &7Plantações: &a" + MoneyFormat.format(myBlocks)
-                )));
-
-        ItemStack back = new ItemStack(Material.ARROW);
-        ItemMeta bMeta = back.getItemMeta();
-        bMeta.displayName(cfg.toComponent("<gradient:#FF416C:#FF4B2B><bold>Voltar</bold></gradient>"));
-        bMeta.lore(List.of(cfg.toComponent("&7Voltar para o menu da foice")));
-        back.setItemMeta(bMeta);
-        inv.setItem(42, back);
-
-        player.openInventory(inv);
+        player.sendMessage(Component.empty());
+        player.sendMessage(cfg.toComponent("  &7Sua posição: &e" + (myRank > 0 ? "#" + myRank : "-") + " &8(&a" + MoneyFormat.format(myBlocks) + " &7plantações&8)"));
+        player.sendMessage(Component.empty());
     }
 
     private ItemStack buildEmptyHead(int pos) {
