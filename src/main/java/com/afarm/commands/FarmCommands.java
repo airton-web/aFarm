@@ -479,6 +479,10 @@ public class FarmCommands {
 
         @Override
         protected boolean execute(CommandSender sender, String[] args) {
+            if (sender instanceof Player player) {
+                core.getEnchantMenu().openTopMenu(player);
+                return true;
+            }
             List<StatsManager.PlayerStat> top = core.getStatsManager().getTop(10);
             cfg.msg(sender, "messages.farmtop-header");
             if (top.isEmpty()) {

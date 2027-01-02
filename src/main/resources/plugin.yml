@@ -27,7 +27,8 @@ commands:
     permission: afarm.admin
   farmtop:
     description: Mostra o ranking dos maiores farmers
-    usage: /<command>
+    aliases: [farm]
+    usage: /<command> [top]
     permission: afarm.farmtop
 
 permissions:
