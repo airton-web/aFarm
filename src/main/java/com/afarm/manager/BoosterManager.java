@@ -102,6 +102,8 @@ public class BoosterManager {
 
     public boolean stop(boolean announce) {
         boolean wasActive = isActive();
+        double prevMult = this.multiplier;
+        BoosterType prevType = this.activeType;
         if (tickTask != null) {
             tickTask.cancel();
             tickTask = null;
@@ -118,7 +120,20 @@ public class BoosterManager {
         endsAtMs = 0L;
 
         if (wasActive && announce) {
-            Bukkit.broadcast(plugin.getConfigManager().getComponent("messages.booster-ended"));
+            String multStr = formatMultiplier(prevMult);
+            String typeStr = prevType != null ? prevType.getLabel() : "Farm";
+            Component msg = plugin.getConfigManager().getComponent(
+                    "messages.booster-ended",
+                    "multiplier", multStr,
+                    "type", typeStr
+            );
+            Bukkit.broadcast(Component.empty());
+            Bukkit.broadcast(msg);
+            Bukkit.broadcast(Component.empty());
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                player.sendActionBar(msg);
+                player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 0.7f);
+            }
         }
         return wasActive;
     }

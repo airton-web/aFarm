@@ -55,7 +55,7 @@ messages:
   booster-already-active: "%prefix%<gradient:#FF416C:#FF4B2B>Já existe um booster ativo:</gradient> &f%status%"
   booster-item-received: "%prefix%<gradient:#F7971E:#FFD200>Você recebeu</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Booster %multiplier%x %type%</gradient> &7(%minutes% min)."
   booster-item-sent: "%prefix%<gradient:#F7971E:#FFD200>Você enviou</gradient> &f%amount%x <gradient:#F7971E:#FFD200>Booster %multiplier%x %type%</gradient> &7(%minutes% min) para &f%target%."
-  booster-ended: "%prefix%<gradient:#FF416C:#FF4B2B>O booster global de farm terminou.</gradient>"
+  booster-ended: "%prefix%<gradient:#FF416C:#FF4B2B><bold>BOOSTER DE FARM ENCERRADO!</bold></gradient> &7O bônus global de &f%multiplier%x %type% &7acabou."
   booster-none: "%prefix%<gradient:#FF416C:#FF4B2B>Não há nenhum booster ativo no momento.</gradient>"
 
   farmtop-header: "%prefix%<gradient:#F7971E:#FFD200>Top 10 Farmers</gradient>"
