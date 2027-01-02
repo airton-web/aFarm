@@ -7,6 +7,7 @@ import com.afarm.manager.ToolManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -101,8 +102,13 @@ public class ToolSkinMenu implements Listener {
             lore.add(cfg.getComponent("skin-menu.status-locked"));
         }
 
-        if (unlocked && skin.customModelData() > 0) {
-            meta.setCustomModelData(skin.customModelData());
+        if (unlocked) {
+            if (skin.customModelData() > 0) {
+                meta.setCustomModelData(skin.customModelData());
+            } else if (plugin.getConfig().getBoolean("skins.custom-textures", true)
+                    && Set.of("madeira", "pedra", "ferro", "ouro", "diamante", "netherite").contains(skin.key())) {
+                meta.setItemModel(new NamespacedKey("acore", "foice_farm_" + skin.key()));
+            }
         }
 
         meta.lore(lore);
@@ -165,13 +171,21 @@ public class ToolSkinMenu implements Listener {
     }
 
     private void fill(Inventory inv) {
-        ItemStack pane = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta meta = pane.getItemMeta();
-        meta.displayName(Component.text(" "));
-        pane.setItemMeta(meta);
+        ItemStack border = makePane(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack inner = makePane(Material.GRAY_STAINED_GLASS_PANE);
+        int rows = inv.getSize() / 9;
         for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, pane);
+            int r = i / 9, c = i % 9;
+            inv.setItem(i, (r == 0 || r == rows - 1 || c == 0 || c == 8) ? border : inner);
         }
+    }
+
+    private ItemStack makePane(Material mat) {
+        ItemStack pane = new ItemStack(mat);
+        ItemMeta meta = pane.getItemMeta();
+        meta.displayName(Component.empty());
+        pane.setItemMeta(meta);
+        return pane;
     }
 
     private static final class SkinMenuHolder implements InventoryHolder {

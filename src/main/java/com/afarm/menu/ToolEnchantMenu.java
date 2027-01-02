@@ -3,14 +3,17 @@ package com.afarm.menu;
 import com.afarm.AFarm;
 import com.afarm.enums.FarmEnchant;
 import com.afarm.manager.ConfigManager;
+import com.afarm.manager.StatsManager;
 import com.afarm.manager.ToolManager;
 import io.github.airtonweb.aeconomy.api.Economy;
 import io.github.airtonweb.aeconomy.api.MoneyFormat;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,18 +23,23 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.*;
 
 public class ToolEnchantMenu implements Listener {
 
-    private static final int SLOT_BALANCE = 4;
-    private static final int SLOT_SKINS = 22;
+    private static final int SLOT_TOOL_PREVIEW = 4;
+    private static final int SLOT_BALANCE = 38;
+    private static final int SLOT_SKINS = 40;
+    private static final int SLOT_TOP = 42;
+    private static final int[] TOP_SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 22, 24};
+
     private static final Map<Integer, FarmEnchant> SLOT_MAP = Map.of(
-            10, FarmEnchant.AREA,
-            12, FarmEnchant.VELOCIDADE,
-            14, FarmEnchant.XP,
-            16, FarmEnchant.DOBRO
+            19, FarmEnchant.AREA,
+            21, FarmEnchant.VELOCIDADE,
+            23, FarmEnchant.XP,
+            25, FarmEnchant.DOBRO
     );
 
     private final AFarm plugin;
@@ -83,10 +91,45 @@ public class ToolEnchantMenu implements Listener {
         ConfigManager cfg = plugin.getConfigManager();
         Inventory inv = Bukkit.createInventory(
                 new EnchantMenuHolder(),
-                27,
+                45,
                 cfg.getComponent("menu.title")
         );
+        fillStyled(inv, 5);
         updateItems(inv, player, hand);
+        player.openInventory(inv);
+    }
+
+    public void openTopMenu(Player player) {
+        ConfigManager cfg = plugin.getConfigManager();
+        StatsManager stats = plugin.getStatsManager();
+        Inventory inv = Bukkit.createInventory(
+                new TopMenuHolder(),
+                36,
+                cfg.toComponent("<gradient:#F7971E:#FFD200><bold>Top 10 Farm</bold></gradient>")
+        );
+        fillStyled(inv, 4);
+
+        List<StatsManager.PlayerStat> top = stats.getTop(10);
+        for (int i = 0; i < top.size() && i < TOP_SLOTS.length; i++) {
+            StatsManager.PlayerStat entry = top.get(i);
+            inv.setItem(TOP_SLOTS[i], buildPlayerHead(entry.uuid(), entry.name(),
+                    "<#FFAA00>#" + (i + 1) + " &f" + entry.name(),
+                    List.of(
+                            "",
+                            "<gradient:#56AB2F:#A8E063>◆ Plantações:</gradient> &f" + MoneyFormat.format(entry.blocks())
+                    )));
+        }
+
+        int myRank = stats.getRank(player.getUniqueId());
+        long myBlocks = stats.getBlocks(player.getUniqueId());
+        inv.setItem(31, buildPlayerHead(player.getUniqueId(), player.getName(),
+                "<gradient:#56AB2F:#A8E063><bold>Sua Posição</bold></gradient>",
+                List.of(
+                        "",
+                        "<gradient:#F7971E:#FFD200>◆ Ranking:</gradient> &e" + (myRank > 0 ? "#" + myRank : "-"),
+                        "<gradient:#56AB2F:#A8E063>◆ Plantações:</gradient> &f" + MoneyFormat.format(myBlocks)
+                )));
+
         player.openInventory(inv);
     }
 
@@ -97,7 +140,12 @@ public class ToolEnchantMenu implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder() instanceof EnchantMenuHolder)) return;
+        InventoryHolder holder = event.getInventory().getHolder();
+        if (holder instanceof TopMenuHolder) {
+            event.setCancelled(true);
+            return;
+        }
+        if (!(holder instanceof EnchantMenuHolder)) return;
         event.setCancelled(true);
 
         if (!(event.getWhoClicked() instanceof Player player)) return;
@@ -106,6 +154,12 @@ public class ToolEnchantMenu implements Listener {
         if (event.getRawSlot() == SLOT_SKINS) {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.1f);
             plugin.getSkinMenu().open(player);
+            return;
+        }
+
+        if (event.getRawSlot() == SLOT_TOP) {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.7f, 1.1f);
+            openTopMenu(player);
             return;
         }
 
@@ -155,27 +209,38 @@ public class ToolEnchantMenu implements Listener {
 
     private void updateItems(Inventory inv, Player player, ItemStack tool) {
         ConfigManager cfg = plugin.getConfigManager();
+        StatsManager stats = plugin.getStatsManager();
 
-        // Saldo do jogador no topo
+        // Slot 4: Preview da própria Foice equipada
+        inv.setItem(SLOT_TOOL_PREVIEW, tool.clone());
+
+        // Linha central (19, 21, 23, 25): Encantamentos com barra de progresso
+        double balance = economy != null ? economy.getBalance(player.getUniqueId(), currency) : 0.0;
+        for (Map.Entry<Integer, FarmEnchant> entry : SLOT_MAP.entrySet()) {
+            inv.setItem(entry.getKey(), createEnchantIcon(entry.getValue(), tool, balance));
+        }
+
+        // Slot 38: Saldo + Estatísticas de Farm
         ItemStack balItem = new ItemStack(Material.GOLD_INGOT);
         ItemMeta balMeta = balItem.getItemMeta();
         String formattedBal = economy != null
-                ? MoneyFormat.format(economy.getBalance(player.getUniqueId(), currency))
+                ? MoneyFormat.format(balance)
                 : cfg.getRawMessage("menu.balance-unavailable");
+        int rank = stats.getRank(player.getUniqueId());
+        long blocks = stats.getBlocks(player.getUniqueId());
         balMeta.displayName(cfg.getComponent("menu.balance-title"));
         balMeta.lore(List.of(
                 Component.empty(),
-                cfg.getComponent("menu.balance-line", "currency", currency, "balance", formattedBal)
+                cfg.getComponent("menu.balance-line", "currency", currency, "balance", formattedBal),
+                cfg.toComponent("<gradient:#F7971E:#FFD200>◆ Ranking:</gradient> &e" + (rank > 0 ? "#" + rank : "-")),
+                cfg.toComponent("&7◆ Plantações: &f" + MoneyFormat.format(blocks))
         ));
         balItem.setItemMeta(balMeta);
         inv.setItem(SLOT_BALANCE, balItem);
 
-        for (Map.Entry<Integer, FarmEnchant> entry : SLOT_MAP.entrySet()) {
-            inv.setItem(entry.getKey(), createEnchantIcon(entry.getValue(), tool));
-        }
-
+        // Slot 40: Botão de Skins
         var currentSkin = toolManager.getSkin(tool);
-        ItemStack skinsBtn = new ItemStack(currentSkin.hoe());
+        ItemStack skinsBtn = new ItemStack(Material.NETHER_STAR);
         ItemMeta skinsMeta = skinsBtn.getItemMeta();
         skinsMeta.displayName(cfg.getComponent("menu.skins-button-name"));
         skinsMeta.lore(List.of(
@@ -192,42 +257,97 @@ public class ToolEnchantMenu implements Listener {
         skinsMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         skinsBtn.setItemMeta(skinsMeta);
         inv.setItem(SLOT_SKINS, skinsBtn);
+
+        // Slot 42: Botão Top 10 Farm
+        ItemStack topBtn = new ItemStack(Material.WHEAT);
+        ItemMeta topMeta = topBtn.getItemMeta();
+        topMeta.displayName(cfg.toComponent("<gradient:#F7971E:#FFD200><bold>Top 10 Farm</bold></gradient>"));
+        topMeta.lore(List.of(
+                Component.empty(),
+                cfg.toComponent("&7Veja os maiores fazendeiros"),
+                cfg.toComponent("&7do servidor."),
+                Component.empty(),
+                cfg.toComponent("&a▸ Clique para abrir")
+        ));
+        topBtn.setItemMeta(topMeta);
+        inv.setItem(SLOT_TOP, topBtn);
     }
 
-    private ItemStack createEnchantIcon(FarmEnchant enchant, ItemStack tool) {
+    private ItemStack createEnchantIcon(FarmEnchant enchant, ItemStack tool, double playerBalance) {
         ConfigManager cfg = plugin.getConfigManager();
         int current = toolManager.getEnchantLevel(tool, enchant);
-        boolean isMax = current >= enchant.getMaxLevel();
+        int max = enchant.getMaxLevel();
+        boolean isMax = current >= max;
 
         ItemStack item = new ItemStack(iconFor(enchant));
         ItemMeta meta = item.getItemMeta();
         meta.displayName(cfg.getComponent("menu.enchant-title", "enchant", enchant.getDisplayName()));
 
+        int filled = max > 0 ? Math.min(10, (int) Math.round((current * 10.0) / max)) : 10;
+        String bar = "&a" + "█".repeat(filled) + "&7" + "█".repeat(10 - filled);
+
         List<Component> lore = new ArrayList<>();
+        lore.add(Component.empty());
         lore.add(cfg.getComponent("menu.enchant-description", "description", enchant.getDescription()));
         lore.add(Component.empty());
         lore.add(cfg.getComponent("menu.enchant-current",
                 "current", String.valueOf(current),
-                "max", String.valueOf(enchant.getMaxLevel())));
+                "max", String.valueOf(max)));
+        lore.add(cfg.toComponent(" " + bar));
 
         if (isMax) {
             lore.add(Component.empty());
             lore.add(cfg.getComponent("menu.enchant-max"));
+            meta.addEnchant(Enchantment.UNBREAKING, 1, true);
         } else {
             int nextLvl = current + 1;
             double price = getPriceForLevel(enchant, nextLvl);
+            lore.add(Component.empty());
             lore.add(cfg.getComponent("menu.enchant-next", "next", ToolManager.toRoman(nextLvl)));
             lore.add(cfg.getComponent("menu.enchant-price",
                     "price", MoneyFormat.format(price),
                     "currency", currency));
-            lore.add(Component.empty());
-            lore.add(cfg.getComponent("menu.enchant-click"));
+            lore.add(playerBalance >= price
+                    ? cfg.getComponent("menu.enchant-click")
+                    : cfg.toComponent("&c✖ Saldo insuficiente"));
         }
 
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
         item.setItemMeta(meta);
         return item;
+    }
+
+    private ItemStack buildPlayerHead(UUID uuid, String name, String title, List<String> loreLines) {
+        ConfigManager cfg = plugin.getConfigManager();
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        OfflinePlayer off = Bukkit.getOfflinePlayer(uuid);
+        meta.setOwningPlayer(off);
+        meta.displayName(cfg.toComponent(title));
+        List<Component> lore = new ArrayList<>();
+        for (String line : loreLines) lore.add(cfg.toComponent(line));
+        meta.lore(lore);
+        head.setItemMeta(meta);
+        return head;
+    }
+
+    private void fillStyled(Inventory inv, int rows) {
+        ItemStack border = makePane(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack inner = makePane(Material.GRAY_STAINED_GLASS_PANE);
+        int size = rows * 9;
+        for (int i = 0; i < size; i++) {
+            int r = i / 9, c = i % 9;
+            inv.setItem(i, (r == 0 || r == rows - 1 || c == 0 || c == 8) ? border : inner);
+        }
+    }
+
+    private ItemStack makePane(Material mat) {
+        ItemStack pane = new ItemStack(mat);
+        ItemMeta meta = pane.getItemMeta();
+        meta.displayName(Component.empty());
+        pane.setItemMeta(meta);
+        return pane;
     }
 
     private Material iconFor(FarmEnchant enchant) {
@@ -242,9 +362,10 @@ public class ToolEnchantMenu implements Listener {
     private record EnchantPricing(double basePrice, double multiplier) {}
 
     private static final class EnchantMenuHolder implements InventoryHolder {
-        @Override
-        public Inventory getInventory() {
-            return null;
-        }
+        @Override public Inventory getInventory() { return null; }
+    }
+
+    private static final class TopMenuHolder implements InventoryHolder {
+        @Override public Inventory getInventory() { return null; }
     }
 }
