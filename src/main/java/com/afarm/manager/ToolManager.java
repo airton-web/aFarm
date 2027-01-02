@@ -381,7 +381,7 @@ public class ToolManager {
         if (resolvedSkin.customModelData() > 0) {
             meta.setCustomModelData(resolvedSkin.customModelData());
         } else if (plugin.getConfig().getBoolean("skins.custom-textures", true) && BUILT_IN_TEXTURE_SKINS.contains(resolvedSkin.key())) {
-            meta.setItemModel(new NamespacedKey("acore", (asAxe ? "machado_farm_" : "foice_farm_") + resolvedSkin.key()));
+            meta.setItemModel(new NamespacedKey("acore", "foice_farm_" + resolvedSkin.key()));
         }
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS);
